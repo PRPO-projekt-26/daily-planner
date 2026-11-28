@@ -171,30 +171,23 @@ public class RemindersServiceInMemory implements RemindersService {
 
         // ATOMIC OPERATION:
         Reminder updatedReminder = reminders.computeIfPresent(reminderId, (id, reminder) -> {
+            String newContent = reminder.content();
+            OffsetDateTime newDueAt = reminder.dueAt();
+            OffsetDateTime newSentAt = reminder.sentAt();
+            
             if (reminderPatchRequest.content() != null) {
-                return new Reminder(
-                    reminder.id(),
-                    reminderPatchRequest.content(),
-                    reminder.dueAt(),
-                    reminder.sentAt()
-                );
+                newContent = reminderPatchRequest.content();
             }
 
-            OffsetDateTime newSentAt = reminder.sentAt();
-            OffsetDateTime newDueAt = reminderPatchRequest.dueAt();
-            if (newDueAt != null) {    
-                if (!newDueAt.isEqual(reminder.dueAt())){    // isEqual compares the instant (ignores offset differences) for example: 2026-11-12T16:30:00+01:00 isEqual to 2026-11-12T15:30:00Z
-                   newDueAt = reminderPatchRequest.dueAt();
-                    newSentAt = null;                     // new reminder has been set, so the sentAt parameter should be reset to null, indicating that the push notification has not been sent yet
-                }
+            OffsetDateTime requestedDueAt = reminderPatchRequest.dueAt();
+            if (requestedDueAt != null && !requestedDueAt.isEqual(reminder.dueAt())) {
+                newDueAt = requestedDueAt;
+                newSentAt = null; // new time, so the notification has not been sent yet
             }
-            return new Reminder(
-                reminder.id(),
-                reminder.content(),
-                newDueAt,
-                newSentAt
-            );
+
+            return new Reminder(reminder.id(), newContent, newDueAt, newSentAt); // we create a new instance of the reminder with the updated content and dueAt parameters, because record is immutable
         });
+        
         if (updatedReminder == null) {
                 throw new ReminderNotFoundException(reminderId);
         }

@@ -109,6 +109,9 @@ public class RemindersSource implements RemindersApi {
     
     
     private static si.skupina7.cdi.model.ReminderRequest to_Domain(ReminderRequest reminderRequest) {
+        if (reminderRequest == null) {
+            return null; // the service throws InvalidReminderException -> 400
+}
         si.skupina7.cdi.model.ReminderRequest domainRequest =
         new si.skupina7.cdi.model.ReminderRequest(
                 reminderRequest.getContent(),
@@ -118,7 +121,10 @@ public class RemindersSource implements RemindersApi {
     
     
     private static si.skupina7.cdi.model.ReminderPatchRequest to_Domain(ReminderPatchRequest reminderPatchRequest) {
-       si.skupina7.cdi.model.ReminderPatchRequest domainRequest =
+        if (reminderPatchRequest == null) {
+           return null; // the service throws InvalidReminderException -> 400
+}
+        si.skupina7.cdi.model.ReminderPatchRequest domainRequest =
         new si.skupina7.cdi.model.ReminderPatchRequest(
                 reminderPatchRequest.getContent(),
                 reminderPatchRequest.getDueAt());
