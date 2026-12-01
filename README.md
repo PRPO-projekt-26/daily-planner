@@ -39,6 +39,13 @@ It gives the user a quick overview of the day so they can prepare for it more ea
 - Java 25 or newer
 - Maven 3.9 or newer
 
+## Project structure
+
+| Module | Description |
+|---|---|
+| `daily-planner-rest` | REST API based on the OpenAPI specification |
+| `daily-planner-cdi` | Reminder business logic (CDI beans) |
+
 ## Build and run
 
 Build the project:
@@ -50,9 +57,11 @@ mvn clean package
 Run the REST service in development mode:
 
 ```bash
-mvn -pl daily-planner-rest quarkus:dev
+mvn -pl daily-planner-rest -am compile io.quarkus:quarkus-maven-plugin:3.40.1.1:dev
 ```
+
+Swagger UI is available at `http://localhost:8080/api/v1/q/swagger-ui/`.
 
 ## Project status
 
-The project is currently in the planning and design phase. Features and technical decisions may change during development.
+The project is in early development. Reminders are currently stored in memory and are lost on restart. Features and technical decisions may change.
