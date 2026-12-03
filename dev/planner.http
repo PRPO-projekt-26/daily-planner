@@ -1,0 +1,15 @@
+###Get the daily overview
+GET http://localhost:8080/api/v1/planner/daily
+Accept: application/json
+
+###Get the calendar for the month
+GET http://localhost:8080/api/v1/planner/calendars/2026/11
+Accept: application/json
+
+###Bad request for the month
+GET http://localhost:8080/api/v1/planner/calendars/2026/15
+Accept: application/json
+
+###Bad request for the year
+GET http://localhost:8080/api/v1/planner/calendars/564/11
+Accept: application/json
