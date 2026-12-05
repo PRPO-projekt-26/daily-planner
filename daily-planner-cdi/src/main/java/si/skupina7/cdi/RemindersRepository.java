@@ -35,11 +35,10 @@ class RemindersRepository {
     
 
     /**
-     * Returns all reminders that are due before the specified date and time if the reminder has not been sent yet.
+* Returns all reminders that are due before the specified date and time.
+     * Filtering out already-sent reminders is handled by the service layer.
      * @param dueBefore is optional
      * @return a list of reminders that are due before the specified date and time
-     * 
-     * !!! "Already sent reminders shouldn't be sent again" is a business rule, and business rules belong in the service layer.
      */
     List<Reminder> findAllDueBefore(OffsetDateTime dueBefore) {
         // if dueBefore is null, return all reminders
