@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import si.skupina7.cdi.model.Reminder;
@@ -70,24 +71,18 @@ class RemindersRepository {
     // TODO: when user management is added, add findByUserId(String userId)
     // and use it in getPersonReminders() instead of findAll() to retrieve only the reminders belonging to the user.
 
+    
 
     /**
-     * Updates a reminder in the repository.
-     * @param reminder the reminder to update
-     * @return true if the reminder was updated, false if it was not found
-     */    
-    boolean update(Reminder reminder) {
-        return reminders.replace(reminder.id(), reminder) != null;
-    }
-    
-    /**
-     * Finds a reminder by its ID.
-     * @param id the ID of the reminder to find
-     * @return an Optional containing the found reminder, or empty if not found
+     * Updates a reminder in the repository using a function.
+     * @param reminderId the ID of the reminder to update
+     * @param updateFunction the function to apply to the reminder
+     * @return an Optional containing the updated reminder, or empty if not found
      */
-    Optional<Reminder> findById(String id) {
-        return Optional.ofNullable(reminders.get(id));
+    Optional<Reminder> update(String reminderId, UnaryOperator<Reminder> updateFunction) {
+        return Optional.ofNullable(reminders.computeIfPresent(reminderId, (id, oldReminder) -> updateFunction.apply(oldReminder)));
     }
+
 }
 /*
 
