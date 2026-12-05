@@ -5,6 +5,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,6 +19,7 @@ import si.skupina7.api.model.ReminderList;
 import si.skupina7.api.model.ReminderPatchRequest;
 import si.skupina7.api.model.ReminderRequest;
 import si.skupina7.cdi.RemindersService;
+import si.skupina7.cdi.exceptions.InvalidReminderException;
 
 @ExtendWith (MockitoExtension.class)
 public class RemindersSourceTest {
@@ -54,6 +56,12 @@ public class RemindersSourceTest {
         assertNull(reminder.getSentAt());
     }
 
+    @Test
+    void testCreateReminderNullRequest() {
+        when(service.createReminder(null)).thenThrow(new InvalidReminderException()); // if the service gets null, it throws InvalidReminderException
+
+        assertThrows(InvalidReminderException.class, () -> source.createReminder(null)); // calling the resource with null gives that exception
+    }
 
 
     @Test 
@@ -108,5 +116,13 @@ public class RemindersSourceTest {
         assertEquals("Updated content", result.getContent());
         assertEquals(DUE_AT, result.getDueAt());
         assertNull(result.getSentAt());
+    }
+
+    @Test
+    void testPatchRemindersUserNullRequest() {
+        when(service.patchRemindersUser("1", null)).thenThrow(new InvalidReminderException());
+
+        assertThrows(InvalidReminderException.class, () -> source.patchRemindersUser("1", null));
+
     }
 }
