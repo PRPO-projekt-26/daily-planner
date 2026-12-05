@@ -114,23 +114,9 @@ public class RemindersServiceInMemory implements RemindersService {
      */
     @Override 
     public Reminder patchReminders(String reminderId) {
-       
-        // if reminder with the given id does not exist, throw 404
-        Reminder old = repo.findById(reminderId)
+        return repo.update(reminderId, old -> new Reminder(
+                    old.id(), old.content(), old.dueAt(), OffsetDateTime.now()))
             .orElseThrow(() -> new ReminderNotFoundException(reminderId));
-
-        Reminder updated = new Reminder(
-            old.id(),
-            old.content(),
-            old.dueAt(),
-            OffsetDateTime.now()
-        );
-
-        // if reminder we wanted to update was deleted in the meantime, throw 404
-        if(!repo.update(updated)) {
-            throw new ReminderNotFoundException(reminderId);
-        }
-        return updated;
     }
 
 
@@ -144,29 +130,16 @@ public class RemindersServiceInMemory implements RemindersService {
      * @return Reminder not found
      */
     @Override
-    public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest reminderPatchRequest) {
-        if (reminderPatchRequest == null) {
-                    throw new InvalidReminderException();
+    public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest request) {
+        if (request == null) {
+            throw new InvalidReminderException();
         }
 
-        Reminder old = repo.findById(reminderId)
+        return repo.update(reminderId, old -> new Reminder(
+                    old.id(),
+                    request.content() != null ? request.content() : old.content(),
+                    request.dueAt() != null ? request.dueAt() : old.dueAt(),
+                    null))
             .orElseThrow(() -> new ReminderNotFoundException(reminderId));
-
-
-        String newContent = reminderPatchRequest.content() != null ? reminderPatchRequest.content() : old.content();
-        OffsetDateTime newDueAt = reminderPatchRequest.dueAt() != null ? reminderPatchRequest.dueAt() : old.dueAt();
-        OffsetDateTime newSentAt = null;
-
-        Reminder updated = new Reminder(
-            old.id(),
-            newContent,
-            newDueAt,
-            newSentAt
-        );
-
-        if(!repo.update(updated)) {
-            throw new ReminderNotFoundException(reminderId);
-        }
-        return updated;
     }
 }

@@ -1,32 +1,35 @@
 package si.skupina7.cdi;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 import si.skupina7.cdi.exceptions.ReminderNotFoundException;
-import si.skupina7.cdi.model.*;
+import si.skupina7.cdi.model.Reminder;
+import si.skupina7.cdi.model.ReminderList;
+import si.skupina7.cdi.model.ReminderPatchRequest;
+import si.skupina7.cdi.model.ReminderRequest;
 
 @ExtendWith (MockitoExtension.class)
 public class RemindersServiceInMemoryTest {
@@ -135,11 +138,20 @@ public class RemindersServiceInMemoryTest {
     }
 
 
+    // helper for updating reminders in the repo
+    private void mockUpdate(Reminder old) {
+        when(repo.update(eq("1"), any())).thenAnswer(call -> {
+            UnaryOperator<Reminder> change = call.getArgument(1);
+            return Optional.of(change.apply(old));
+        });
+    }
+
+
     @Test
     void testPatchReminders() {
         Reminder oldReminder = new Reminder("1", "Old content", DUE_AT, null);
-        when(repo.findById("1")).thenReturn(Optional.of(oldReminder));
-        when(repo.update(any(Reminder.class))).thenReturn(true);
+        mockUpdate(oldReminder);
+        
 
         Reminder result = service.patchReminders("1");
         assertNotNull(result.sentAt());
@@ -147,25 +159,14 @@ public class RemindersServiceInMemoryTest {
         assertEquals(oldReminder.content(), result.content());
         assertEquals(oldReminder.dueAt(), result.dueAt());
      
-        verify(repo).update(result);
     }
 
     @Test
     void testPatchRemindersNotFound() {
-        when(repo.findById("1")).thenReturn(Optional.empty());
-
-        assertThrows(ReminderNotFoundException.class, () -> service.patchReminders("1"));
-        verify(repo, never()).update(any());
-    }
-
-        @Test
-    void testPatchRemindersDeletedMeanwhile() {
-        Reminder old = new Reminder("1", "Old content", DUE_AT, null);
-        when(repo.findById("1")).thenReturn(Optional.of(old));
-        when(repo.update(any(Reminder.class))).thenReturn(false);
-
+        when(repo.update(eq("1"), any())).thenReturn(Optional.empty());
         assertThrows(ReminderNotFoundException.class, () -> service.patchReminders("1"));
     }
+        
 
 // ================= Parameterized test for patchRemindersUser ==========================
      static List<Arguments> patchCases() {  //Arguments is a ready-made type from JUnit
@@ -181,44 +182,29 @@ public class RemindersServiceInMemoryTest {
     @ParameterizedTest
     @MethodSource("patchCases")
     void testPatchRemindersUser(String content, OffsetDateTime dueAt, String expectedContent, OffsetDateTime expectedDueAt) {
-        Reminder oldReminder = new Reminder("1", "Old content", DUE_AT, SENT_AT);
-
-        when(repo.findById("1")).thenReturn(Optional.of(oldReminder));
-        when(repo.update(any(Reminder.class))).thenReturn(true);
-
+        mockUpdate(new Reminder("1", "Old content", DUE_AT, SENT_AT));
+        
         Reminder result = service.patchRemindersUser("1", new ReminderPatchRequest(content, dueAt));
 
         assertEquals(expectedContent, result.content());
         assertEquals(expectedDueAt, result.dueAt());
         assertNull(result.sentAt());
-        verify(repo).update(result);
     }
 // ======================================================================================
 
     @Test
     void testPatchRemindersUserNullRequest() {
-        assertThrows(InvalidReminderException.class, 
+        assertThrows(InvalidReminderException.class,
                 () -> service.patchRemindersUser("1", null));
 
-        verify(repo, never()).update(any());
+        verify(repo, never()).update(any(), any());
     }
 
     @Test
     void testPatchRemindersUserNotFound() {
-        when(repo.findById("1")).thenReturn(Optional.empty());
+        when(repo.update(eq("1"), any())).thenReturn(Optional.empty());
 
         assertThrows(ReminderNotFoundException.class,
                 () -> service.patchRemindersUser("1", new ReminderPatchRequest("New content", DUE_AT)));
-        verify(repo, never()).update(any());
-    }
-
-    @Test
-    void testPatchRemindersUserDeletedMeanwhile() {
-        Reminder oldReminder = new Reminder("1", "Old content", DUE_AT, null);
-        when(repo.findById("1")).thenReturn(Optional.of(oldReminder));
-        when(repo.update(any(Reminder.class))).thenReturn(false);
-
-        assertThrows(ReminderNotFoundException.class,
-                () -> service.patchRemindersUser("1", new ReminderPatchRequest("New content", null)));
     }
 }
