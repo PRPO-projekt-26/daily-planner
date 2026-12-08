@@ -22,6 +22,10 @@
     <!-- libraries the module actually needs; there are no versions because the Quarkus BOM in the parent defines them -->
     <dependencies> <!-- list of libraries the project needs -->
         <dependency>
+            <groupId>si.skupina7</groupId>
+            <artifactId>daily-planner-cdi</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.quarkus</groupId> <!-- Quarkus libraries -->
             <artifactId>quarkus-rest-jackson</artifactId>  <!-- Quarkus REST (implementation of Jakarta REST / JAX-RS) + Jackson for converting objects to JSON and back -->
         </dependency>
@@ -86,6 +90,7 @@
                 <groupId>io.quarkus</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId> <!-- enables dev mode and, on mvn package, runs "augmentation" (goal build) that prepares target/quarkus-app/quarkus-run.jar -->
                 <version>${quarkus-plugin.version}</version>  <!-- value is defined in the properties of the parent pom -->
+                <extensions>true</extensions>
                 <executions>
                     <execution>
                         <goals>
