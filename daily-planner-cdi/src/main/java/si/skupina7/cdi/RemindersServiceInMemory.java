@@ -3,11 +3,10 @@ package si.skupina7.cdi;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 import si.skupina7.cdi.exceptions.ReminderNotFoundException;
 import si.skupina7.cdi.model.Reminder;
@@ -20,10 +19,10 @@ import si.skupina7.cdi.model.ReminderRequest;
 public class RemindersServiceInMemory implements RemindersService {
     
 
-    // mock base {id, reminder}
-    private final Map<String, Reminder> reminders = new ConcurrentHashMap<>();
+    @Inject 
+    RemindersRepository repo;
 
-
+    // TODO: this is a temporary solution until we implement user management, so we will assume that the user always exists
 
 /**
 * Creates a reminder belonging to the user.
@@ -41,12 +40,6 @@ public class RemindersServiceInMemory implements RemindersService {
             throw new InvalidReminderException();
         }
 
-        // 404 user not found:
-        // because there is no user management implemented, we will assume that user always exists
-        // TODO: when user management is implemented, add this check if the user exists in the database
-        // if (!userExists(reminderRequest.getUserId())) {
-        //     throw new NotFoundException("User not found");
-        // }
 
         Reminder reminder = new Reminder(
             UUID.randomUUID().toString(),
@@ -55,9 +48,9 @@ public class RemindersServiceInMemory implements RemindersService {
             null
         );
 
-        reminders.put(reminder.id(), reminder);
-        return reminder;
+        return repo.save(reminder);
     }
+
 
      /**
      * Deletes a reminder using its unique id
@@ -68,18 +61,13 @@ public class RemindersServiceInMemory implements RemindersService {
      */
     @Override 
     public void deleteReminder(String reminderId) {
-        // ATOMIC OPERATION:
-        // reminders.remove(reminderId) is a single atomic operation 
-        // on a ConcurrentHashMap and returns the removed value, 
-        // or null if the key wasn’t there.
-        if (reminders.remove(reminderId) == null) {
+        if(!repo.deleteById(reminderId)) {
             throw new ReminderNotFoundException(reminderId);
-
         }
     }
 
 
-     /**
+    /**
      * Retrieves a list of all the existing reminders that have to be sent out as push notifications
      *
      * @param dueBefore Retrieves only the reminders that are due before the specified date and time
@@ -89,40 +77,33 @@ public class RemindersServiceInMemory implements RemindersService {
     public ReminderList getAllReminders(OffsetDateTime dueBefore) {
         List<Reminder> filteredReminders = new ArrayList<>();
 
-        for (Reminder r : reminders.values()){
-            if(r.sentAt() == null && (dueBefore == null || r.dueAt().isBefore(dueBefore))){
+        for (Reminder r : repo.findAllDueBefore(dueBefore)){
+            if(r.sentAt() == null) {
                 filteredReminders.add(r);
             }
         }
         filteredReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
-
-        // Create a ReminderList object and set the filtered reminders
-        ReminderList reminderList = new ReminderList(filteredReminders);
-        return reminderList;
+        
+        return new ReminderList(filteredReminders);
     }
 
+
     /**
-     * Returns ALL reminders belonging to the user. Even the ones that have already been sent out as push notifications.!
+     * Returns ALL reminders belonging to the user. Even the ones that have already been sent out as push notifications!
      *
      * @return Person's reminders retrieved successfully
      * @return User not found
      */
     @Override
     public ReminderList getPersonReminders() {
+        List<Reminder> allReminders = repo.findAll();
+        allReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
         
         // 404 user not found:
-        // because there is no user management implemented, we will assume that user always exists
-        // TODO: when user management is implemented, add this check if the user exists in the database
-        // if (!userExists(reminderRequest.getUserId())) {
-        //     throw new NotFoundException("User not found");
-        // }
-        
-        List<Reminder> all = new ArrayList<>(reminders.values());
-        all.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
 
-        ReminderList list = new ReminderList(all);
-        return list;
+        return new ReminderList(allReminders);
     }
+
 
     /**
      * Updates the sentAt parameter in reminders. Is called after the push notification of the reminder with the reminderId has been sent
@@ -133,26 +114,11 @@ public class RemindersServiceInMemory implements RemindersService {
      */
     @Override 
     public Reminder patchReminders(String reminderId) {
-        System.out.println("This method is called when updating the sentAt parameter of a reminder!");
-       
-        // ATOMIC OPERATION:
-        // computeIfPresent runs atomically per key, so concurrent updates can't interleave!!
-        // computeIfPresent will only update the reminder if it is present in the map, otherwise it will return null
-        //example of use:     capitalCities.computeIfPresent("England", (k, v) -> v + "(" + k + ")");
-        Reminder updatedReminder = reminders.computeIfPresent(reminderId, (id, reminder) -> {
-            return new Reminder(        // cuz record is immutable, we need to create a new instance of the reminder with the updated sentAt parameter
-            reminder.id(),
-            reminder.content(),
-            reminder.dueAt(),
-            OffsetDateTime.now()
-            );
-        });
-        if (updatedReminder == null) {
-            throw new ReminderNotFoundException(reminderId);
-
-        }
-        return updatedReminder;
+        return repo.update(reminderId, old -> new Reminder(
+                    old.id(), old.content(), old.dueAt(), OffsetDateTime.now()))
+            .orElseThrow(() -> new ReminderNotFoundException(reminderId));
     }
+
 
     /**
      * Updates the reminder using its unique id. Only the content and dueAt parameters can be updated.
@@ -164,33 +130,16 @@ public class RemindersServiceInMemory implements RemindersService {
      * @return Reminder not found
      */
     @Override
-    public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest reminderPatchRequest) {
-        if (reminderPatchRequest == null) {
-                    throw new InvalidReminderException();
+    public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest request) {
+        if (request == null) {
+            throw new InvalidReminderException();
         }
 
-        // ATOMIC OPERATION:
-        Reminder updatedReminder = reminders.computeIfPresent(reminderId, (id, reminder) -> {
-            String newContent = reminder.content();
-            OffsetDateTime newDueAt = reminder.dueAt();
-            OffsetDateTime newSentAt = reminder.sentAt();
-            
-            if (reminderPatchRequest.content() != null) {
-                newContent = reminderPatchRequest.content();
-            }
-
-            OffsetDateTime requestedDueAt = reminderPatchRequest.dueAt();
-            if (requestedDueAt != null && !requestedDueAt.isEqual(reminder.dueAt())) {
-                newDueAt = requestedDueAt;
-                newSentAt = null; // new time, so the notification has not been sent yet
-            }
-
-            return new Reminder(reminder.id(), newContent, newDueAt, newSentAt); // we create a new instance of the reminder with the updated content and dueAt parameters, because record is immutable
-        });
-        
-        if (updatedReminder == null) {
-                throw new ReminderNotFoundException(reminderId);
-        }
-        return updatedReminder;
+        return repo.update(reminderId, old -> new Reminder(
+                    old.id(),
+                    request.content() != null ? request.content() : old.content(),
+                    request.dueAt() != null ? request.dueAt() : old.dueAt(),
+                    null))
+            .orElseThrow(() -> new ReminderNotFoundException(reminderId));
     }
 }
