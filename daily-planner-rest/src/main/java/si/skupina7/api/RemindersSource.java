@@ -32,7 +32,6 @@ public class RemindersSource implements RemindersApi {
  */
     @Override 
     public Reminder createReminder(ReminderRequest reminderRequest) {
-        System.out.println("This method is called when creating a new reminder!");
     return to_DTO(service.createReminder(to_Domain(reminderRequest)));
     }
 
@@ -46,10 +45,8 @@ public class RemindersSource implements RemindersApi {
      */
     @Override 
     public void deleteReminder(String reminderId) {
-        System.out.println("This method is called when deleting a reminder!");
         service.deleteReminder(reminderId);
     }
-
 
 
      /**
@@ -60,9 +57,9 @@ public class RemindersSource implements RemindersApi {
      */
     @Override
     public ReminderList getAllReminders(OffsetDateTime dueBefore) {
-        System.out.println("This method is called when retrieving all reminders that are due before the specified date and time!");
         return to_DTO(service.getAllReminders(dueBefore));
     }
+
 
     /**
      * Returns ALL reminders belonging to the user. Even the ones that have already been sent out as push notifications.!
@@ -72,10 +69,8 @@ public class RemindersSource implements RemindersApi {
      */
     @Override
     public ReminderList getPersonReminders() {
-        System.out.println("This method is called when retrieving ALL reminders belonging to the user!");
         return to_DTO(service.getPersonReminders());
     }
-
 
 
     /**
@@ -87,9 +82,9 @@ public class RemindersSource implements RemindersApi {
      */
     @Override 
     public void patchReminders(String reminderId) {
-        System.out.println("This method is called when updating the sentAt parameter of a reminder!");
         service.patchReminders(reminderId);
     }
+
 
     /**
      * Updates the reminder using its unique id. Only the content and dueAt parameters can be updated.
@@ -102,11 +97,9 @@ public class RemindersSource implements RemindersApi {
      */
     @Override
     public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest reminderPatchRequest) {
-        System.out.println("This method is called when updating the content and dueAt parameters of a reminder!");
         return to_DTO(service.patchRemindersUser(reminderId, to_Domain(reminderPatchRequest)));
     }
 
-    
     
     private static si.skupina7.cdi.model.ReminderRequest to_Domain(ReminderRequest reminderRequest) {
         if (reminderRequest == null) {
@@ -123,7 +116,7 @@ public class RemindersSource implements RemindersApi {
     private static si.skupina7.cdi.model.ReminderPatchRequest to_Domain(ReminderPatchRequest reminderPatchRequest) {
         if (reminderPatchRequest == null) {
            return null; // the service throws InvalidReminderException -> 400
-}
+        }
         si.skupina7.cdi.model.ReminderPatchRequest domainRequest =
         new si.skupina7.cdi.model.ReminderPatchRequest(
                 reminderPatchRequest.getContent(),
@@ -135,6 +128,7 @@ public class RemindersSource implements RemindersApi {
     private static Reminder to_DTO(si.skupina7.cdi.model.Reminder reminder){
         return new Reminder(reminder.id(), reminder.content(), reminder.dueAt(), reminder.sentAt());
     }
+    
     
     private static ReminderList to_DTO(si.skupina7.cdi.model.ReminderList reminderList) {
         ReminderList list = new ReminderList();
