@@ -8,10 +8,10 @@ public record ScheduleEvent(
         String description,
         OffsetDateTime startTime,
         OffsetDateTime endTime,
-        sourceOrigin source
+        EventSource source
 ) {
 
-    public enum sourceOrigin{
+    public enum EventSource{
         GOOGLE_CALENDAR,
         IMPORTED_SCHEDULE
     }
