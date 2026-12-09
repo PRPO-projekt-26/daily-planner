@@ -1,0 +1,103 @@
+package si.skupina7.cdi;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import si.skupina7.cdi.model.Reminder;
+
+@ApplicationScoped 
+class RemindersRepository {
+    private final Map<String, Reminder> reminders = new ConcurrentHashMap<>();
+
+    /**
+     * Saves a reminder to the repository.
+     * @param reminder the reminder to save
+     * @return the saved reminder
+     */
+    Reminder save(Reminder reminder) {
+        reminders.put(reminder.id(), reminder);
+        return reminder;
+    }
+
+    /**
+     * Deletes a reminder by its ID.
+     * @param id the ID of the reminder to delete
+     * @return true if the reminder was deleted, false if it was not found
+     */
+    boolean deleteById(String id) {
+        return reminders.remove(id) != null;
+    }
+    
+
+    /**
+* Returns all reminders that are due before the specified date and time.
+     * Filtering out already-sent reminders is handled by the service layer.
+     * @param dueBefore is optional
+     * @return a list of reminders that are due before the specified date and time
+     */
+    List<Reminder> findAllDueBefore(OffsetDateTime dueBefore) {
+        // if dueBefore is null, return all reminders
+        if (dueBefore == null) {
+            return findAll();   
+        }
+        List<Reminder> dueReminders = new ArrayList<>();
+        for (Reminder r : reminders.values()){
+            if(r.dueAt().isBefore(dueBefore))
+                dueReminders.add(r);
+        }
+        return dueReminders;
+    }
+
+
+    /**
+     * Returns all reminders
+     */
+    List<Reminder> findAll() {
+        return new ArrayList<>(reminders.values());
+    }
+    
+
+    /**
+     * Returns all reminders for the specified user.
+     * @param userId the ID of the user
+     * @return a list of reminders for the user
+     */
+    // TODO: when user management is added, add findByUserId(String userId)
+    // and use it in getPersonReminders() instead of findAll() to retrieve only the reminders belonging to the user.
+
+    
+
+    /**
+     * Updates a reminder in the repository using a function.
+     * @param reminderId the ID of the reminder to update
+     * @param updateFunction the function to apply to the reminder
+     * @return an Optional containing the updated reminder, or empty if not found
+     */
+    Optional<Reminder> update(String reminderId, UnaryOperator<Reminder> updateFunction) {
+        return Optional.ofNullable(reminders.computeIfPresent(reminderId, (id, oldReminder) -> updateFunction.apply(oldReminder)));
+    }
+
+}
+/*
+
+public interface RemindersService {
+    
+    Reminder createReminder(ReminderRequest reminderRequest);
+
+    void deleteReminder(String reminderId);
+
+    ReminderList getAllReminders(OffsetDateTime dueBefore);
+
+    ReminderList getPersonReminders();
+
+    Reminder patchReminders(String reminderId);
+
+    Reminder patchRemindersUser(String reminderId, ReminderPatchRequest reminderPatchRequest);
+}
+ */

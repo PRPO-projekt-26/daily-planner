@@ -435,7 +435,7 @@ components:
         year:
           type: "integer"
           description: "The requested year"
-          example: "2026"
+          example: 2026
 
         month:
           type: "integer"
