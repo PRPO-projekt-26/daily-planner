@@ -1,43 +1,34 @@
 package si.skupina7.api;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.ws.rs.BadRequestException;
+import jakarta.inject.Inject;
 import si.skupina7.api.model.WeatherResponse;
+import si.skupina7.cdi.WeatherService;
 
 @ApplicationScoped
 public class WeatherSource implements WeatherApi{
 
+    private final WeatherService weather;
 
-    /**
-     * Retrieve the current weather information for a specified location.
-     *
-     * @param city Name of the city to retrieve weather information for.
-     * @return Successful retrieval of weather information.
-     * @return Bad request. The city parameter is missing or invalid.
-     * @return City not found
-     */
+    @Inject
+    WeatherSource(WeatherService weatherService){
+        this.weather = weatherService;
+    }
+
     @Override
     public WeatherResponse getCurrentWeather(String city){
 
-        //400 Bad request
-        if(city == null || city.isBlank()){
-            throw new BadRequestException("The city parameter cannot be empty.");
-        }
+        return to_DTO(weather.getCurrentWeather(city));
+    }
 
-        //TODO implement response 404 City not found
-
-        WeatherResponse newWeatherResponse = new WeatherResponse();
-
-        //mock data
-        newWeatherResponse.setCity(city);
-        newWeatherResponse.setCurrentTemperature(20.4);
-        newWeatherResponse.setMaximumTemperature(23.6);
-        newWeatherResponse.setMinimumTemperature(12.4);
-        newWeatherResponse.setCloudCover("Partly cloudy");
-        newWeatherResponse.setPrecipitation("There will be rain in the afternoon");
-        newWeatherResponse.description("Partly cloudy with a storm in the afternoon");
-
-        return newWeatherResponse;
-
+    private static WeatherResponse to_DTO(si.skupina7.cdi.model.WeatherResponse weather){
+        return new WeatherResponse()
+                .city(weather.city())
+                .currentTemperature(weather.currentTemperature())
+                .maximumTemperature(weather.maximumTemperature())
+                .minimumTemperature(weather.minimumTemperature())
+                .precipitation(weather.precipitation())
+                .cloudCover(weather.cloudCover())
+                .description(weather.description());
     }
 }
