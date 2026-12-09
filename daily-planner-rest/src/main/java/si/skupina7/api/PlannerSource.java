@@ -32,7 +32,7 @@ public class PlannerSource implements PlannerApi {
         return to_Dto_MonthlyCalendar(service.getMonthlyCalendar(month,year));
     }
 
-    private static ScheduleEvent.SourceEnum to_Dto_enum(si.skupina7.cdi.model.ScheduleEvent.sourceOrigin source) {
+    private static ScheduleEvent.SourceEnum to_Dto_enum(si.skupina7.cdi.model.ScheduleEvent.EventSource source) {
         if(source == null) return  null;
 
         return switch (source) {
