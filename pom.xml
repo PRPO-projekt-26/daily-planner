@@ -26,7 +26,8 @@
 <!-- list of submodules; Maven builds them in this order (based on dependencies) -->
 <modules>
     <module>daily-planner-rest</module> <!-- folder with the module that contains the REST application -->
-    <module>daily-planner-cdi</module>  <!-- folder with the module that contains the CDI beans -->
+    <module>daily-planner-cdi</module> <!-- folder with the module that contains the CDI beans -->
+    <module>daily-planner-persistence</module>  <!-- folder with the module that contains the persistence layer -->
 </modules>
 
 <!-- shared variables that this pom and all child poms can use as ${name} -->
@@ -47,6 +48,11 @@
             <version>${quarkus.platform.version}</version>
             <type>pom</type> <!-- the BOM is a pom file, not a jar -->
             <scope>import</scope> <!-- scope "import" means: copy all versions from the BOM into our dependencyManagement -->
+        </dependency>
+        <dependency>
+            <groupId>si.skupina7</groupId>
+            <artifactId>daily-planner-persistence</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>si.skupina7</groupId>
