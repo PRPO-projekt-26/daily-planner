@@ -4,6 +4,8 @@ package si.skupina7.cdi.model;
 import java.time.LocalDate;
 import java.util.List;
 
+import si.skupina7.persistence.model.Reminder;
+
 public record DailyOverview (
         LocalDate date,
         List<ScheduleEvent> schedule,

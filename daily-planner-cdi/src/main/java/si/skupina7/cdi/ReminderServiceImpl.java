@@ -9,18 +9,18 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 import si.skupina7.cdi.exceptions.ReminderNotFoundException;
-import si.skupina7.cdi.model.Reminder;
-import si.skupina7.cdi.model.ReminderList;
-import si.skupina7.cdi.model.ReminderPatchRequest;
+import si.skupina7.cdi.model.ReminderPatchRequest;                  
 import si.skupina7.cdi.model.ReminderRequest;
+import si.skupina7.persistence.ReminderPersistenceService;
+import si.skupina7.persistence.model.Reminder; // this is the only object that we store in the database, all other objects are DTOs that are used for communication with the outside world
 
 
 @ApplicationScoped
-public class RemindersServiceInMemory implements RemindersService {
+public class ReminderServiceImpl implements ReminderService {
     
 
     @Inject 
-    RemindersRepository repo;
+    ReminderPersistenceService persistenceService;
 
     // TODO: this is a temporary solution until we implement user management, so we will assume that the user always exists
 
@@ -36,7 +36,7 @@ public class RemindersServiceInMemory implements RemindersService {
     public Reminder createReminder(ReminderRequest reminderRequest) {
 
         // err 400 invalid data: 
-        if (reminderRequest == null|| reminderRequest.content() == null || reminderRequest.dueAt() == null) {
+        if (reminderRequest == null || reminderRequest.content() == null || reminderRequest.dueAt() == null) {
             throw new InvalidReminderException();
         }
 
@@ -48,7 +48,7 @@ public class RemindersServiceInMemory implements RemindersService {
             null
         );
 
-        return repo.save(reminder);
+        return persistenceService.save(reminder);
     }
 
 
@@ -61,7 +61,7 @@ public class RemindersServiceInMemory implements RemindersService {
      */
     @Override 
     public void deleteReminder(String reminderId) {
-        if(!repo.deleteById(reminderId)) {
+        if(!persistenceService.delete(reminderId)) {
             throw new ReminderNotFoundException(reminderId);
         }
     }
@@ -74,17 +74,17 @@ public class RemindersServiceInMemory implements RemindersService {
      * @return Reminders retrieved successfully
      */
     @Override
-    public ReminderList getAllReminders(OffsetDateTime dueBefore) {
+    public List<Reminder> getAllReminders(OffsetDateTime dueBefore) {
         List<Reminder> filteredReminders = new ArrayList<>();
 
-        for (Reminder r : repo.findAllDueBefore(dueBefore)){
+        for (Reminder r : persistenceService.findAllDueAtBefore(dueBefore)){
             if(r.sentAt() == null) {
                 filteredReminders.add(r);
             }
         }
         filteredReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
         
-        return new ReminderList(filteredReminders);
+        return filteredReminders;
     }
 
 
@@ -95,13 +95,13 @@ public class RemindersServiceInMemory implements RemindersService {
      * @return User not found
      */
     @Override
-    public ReminderList getPersonReminders() {
-        List<Reminder> allReminders = repo.findAll();
+    public List<Reminder> getPersonReminders() {
+        List<Reminder> allReminders = persistenceService.findAll();
         allReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
         
         // 404 user not found:
 
-        return new ReminderList(allReminders);
+        return allReminders;
     }
 
 
@@ -114,7 +114,7 @@ public class RemindersServiceInMemory implements RemindersService {
      */
     @Override 
     public Reminder patchReminders(String reminderId) {
-        return repo.update(reminderId, old -> new Reminder(
+        return persistenceService.update(reminderId, old -> new Reminder(
                     old.id(), old.content(), old.dueAt(), OffsetDateTime.now()))
             .orElseThrow(() -> new ReminderNotFoundException(reminderId));
     }
@@ -135,7 +135,7 @@ public class RemindersServiceInMemory implements RemindersService {
             throw new InvalidReminderException();
         }
 
-        return repo.update(reminderId, old -> new Reminder(
+        return persistenceService.update(reminderId, old -> new Reminder(
                     old.id(),
                     request.content() != null ? request.content() : old.content(),
                     request.dueAt() != null ? request.dueAt() : old.dueAt(),
@@ -143,3 +143,4 @@ public class RemindersServiceInMemory implements RemindersService {
             .orElseThrow(() -> new ReminderNotFoundException(reminderId));
     }
 }
+
