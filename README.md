@@ -38,13 +38,30 @@ It gives the user a quick overview of the day so they can prepare for it more ea
 
 - Java 25 or newer
 - Maven 3.9 or newer
+- Docker with Docker Compose
 
 ## Project structure
 
 | Module | Description |
 |---|---|
 | `daily-planner-rest` | REST API based on the OpenAPI specification |
-| `daily-planner-cdi` | Reminder business logic (CDI beans) |
+| `daily-planner-cdi` | Business logic (CDI beans) |
+| `daily-planner-persistence` | Data base|
+ 
+
+## Data base
+You can run the data base in the background with:
+```bash
+docker compose -f deployment/docker-compose.yml up -d
+```
+To delete the container without deleting the data use:
+```bash
+docker compose -f deployment/docker-compose.yml down
+```
+If you would like to delete the data use:
+```bash
+docker compose -f deployment/docker-compose.yml down -v
+```
 
 ## Build and run
 
@@ -64,4 +81,4 @@ Swagger UI is available at `http://localhost:8080/api/v1/q/swagger-ui/`.
 
 ## Project status
 
-The project is in early development. Reminders are currently stored in memory and are lost on restart. Features and technical decisions may change.
+The project is in development. Features and technical decisions may change.
