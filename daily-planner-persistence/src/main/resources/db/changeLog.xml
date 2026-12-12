@@ -1,4 +1,3 @@
-<!-- set of instructions that tells your application how to create and update the database structure.-->
 <?xml version="1.0" encoding="UTF-8"?>
 
 <databaseChangeLog
