@@ -25,14 +25,15 @@ public class WeatherServiceInMemory implements WeatherService {
 
         //TODO implement response 404 City not found
 
+
         //mock data
         WeatherResponse newWeatherResponse = new WeatherResponse(
                 city,
                 20.4,
                 23.6,
                 12.4,
-                "Partly cloudy",
                 "There will be rain in the afternoon",
+                "Partly cloudy",
                 "Partly cloudy with a storm in the afternoon"
         );
 
