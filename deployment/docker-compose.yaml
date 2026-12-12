@@ -1,0 +1,22 @@
+name: daily-planner
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    container_name: daily-planner-postgres
+    environment:
+      POSTGRES_DB: daily-planner
+      POSTGRES_USER: daily-planner
+      POSTGRES_PASSWORD: daily-planner
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - daily-planner-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U daily-planner -d daily-planner"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  daily-planner-data:
