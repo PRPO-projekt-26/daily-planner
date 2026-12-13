@@ -83,7 +83,8 @@ public class PlannerSourceTest {
         assertEquals(12, result.getMonth());
         assertEquals(2026, result.getYear());
         assertEquals(new ArrayList<>(), result.getDays());
-    }
+        verify(service).getMonthlyCalendar(12, 2026);
+        }
 
     @Test
     void testGetMonthlyCalendarInvalidCalendarException(){
