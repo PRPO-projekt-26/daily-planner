@@ -3,8 +3,8 @@ package si.skupina7.cdi.model;
 import java.util.List;
 
 public record MonthlyCalendar(
-        Integer year,
         Integer month,
+        Integer year,
         List<CalendarDay> days
 ) {
 }
