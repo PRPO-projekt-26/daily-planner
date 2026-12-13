@@ -50,7 +50,7 @@ public class PlannerSource implements PlannerApi {
                 .source(to_Dto_enum(ev.source()));
     }
 
-    private static Reminder to_Dto_Reminder(si.skupina7.cdi.model.Reminder reminder){
+    private static Reminder to_Dto_Reminder(si.skupina7.persistence.model.Reminder reminder){
         return new Reminder()
                 .id(reminder.id())
                 .content(reminder.content())

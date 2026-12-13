@@ -1,23 +1,25 @@
 package si.skupina7.cdi;
-import java.time.OffsetDateTime;
 
-import si.skupina7.cdi.model.Reminder;
-import si.skupina7.cdi.model.ReminderList;
+import java.time.OffsetDateTime;
+import java.util.List;
+
 import si.skupina7.cdi.model.ReminderPatchRequest;
 import si.skupina7.cdi.model.ReminderRequest;
+import si.skupina7.persistence.model.Reminder;
 
 
-public interface RemindersService {
+public interface ReminderService {
     
     Reminder createReminder(ReminderRequest reminderRequest);
 
     void deleteReminder(String reminderId);
 
-    ReminderList getAllReminders(OffsetDateTime dueBefore);
+    List<Reminder> getAllReminders(OffsetDateTime dueBefore);
 
-    ReminderList getPersonReminders();
+    List<Reminder> getPersonReminders();
 
     Reminder patchReminders(String reminderId);
 
     Reminder patchRemindersUser(String reminderId, ReminderPatchRequest reminderPatchRequest);
 }
+
