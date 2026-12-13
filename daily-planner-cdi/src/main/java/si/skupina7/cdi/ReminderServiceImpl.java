@@ -40,6 +40,10 @@ public class ReminderServiceImpl implements ReminderService {
             throw new InvalidReminderException();
         }
 
+        // The "content" column is VARCHAR(255), so longer text would fail when saved
+        if (reminderRequest.content().length() > 255) {
+            throw new InvalidReminderException();
+        }
 
         Reminder reminder = new Reminder(
             UUID.randomUUID().toString(),
@@ -132,6 +136,11 @@ public class ReminderServiceImpl implements ReminderService {
     @Override
     public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest request) {
         if (request == null) {
+            throw new InvalidReminderException();
+        }
+
+        // Content is optional in a patch, so check the length only if it was provided.
+        if (request.content() != null && request.content().length() > 255) {
             throw new InvalidReminderException();
         }
 
