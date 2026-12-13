@@ -62,14 +62,11 @@ public class JpaReminderDaoTest {
 
     @Test
     void testFindAllDueAtBefore() {
-        Reminder early = new Reminder("2", "Early", TIME.minusDays(1), null);
-        when(repo.listAll()).thenReturn(List.of(            // mock: the "database" contains two entities
-                ReminderEntity.fromReminder(early),
-                ReminderEntity.fromReminder(REMINDER)));   // dueAt == TIME
+        when(repo.list("dueAt < ?1", TIME))
+                .thenReturn(List.of(ReminderEntity.fromReminder(REMINDER)));
 
-        // only early should be returned, because isBefore means strictly earlier
-        assertEquals(List.of(early), dao.findAllDueAtBefore(TIME));
-    }
+        assertEquals(List.of(REMINDER), dao.findAllDueAtBefore(TIME));
+}
 
     @Test
     void testUpdate() {

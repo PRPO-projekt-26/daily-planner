@@ -31,24 +31,21 @@ public class JpaReminderDao implements ReminderDao {
         return repo.deleteById(id);
     }
 
-    @Override
+   @Override
     @Transactional
     public List<Reminder> findAllDueAtBefore(OffsetDateTime dueBefore) {
-    
-    if (dueBefore == null) {
-        return findAll();
-    }
+        if (dueBefore == null) {
+            return findAll();
+        }
 
-    List<ReminderEntity> entities = repo.listAll();   // retrieves all reminder entities from the database
-    List<Reminder> reminders = new ArrayList<>();
+        List<ReminderEntity> entities = repo.list("dueAt < ?1", dueBefore);
+        List<Reminder> reminders = new ArrayList<>();
 
-    for (ReminderEntity entity : entities) {
-        if (entity.getDueAt().isBefore(dueBefore)) {
+        for (ReminderEntity entity : entities) {
             reminders.add(entity.toReminder());
         }
-    }
 
-    return reminders;
+        return reminders;
     }
 
 
