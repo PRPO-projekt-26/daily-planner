@@ -1,7 +1,7 @@
 package si.skupina7.cdi;
 
 import si.skupina7.cdi.model.CalendarDay;
-import si.skupina7.cdi.model.Reminder;
+import si.skupina7.persistence.model.Reminder;
 import si.skupina7.cdi.model.ScheduleEvent;
 
 import java.time.LocalDate;

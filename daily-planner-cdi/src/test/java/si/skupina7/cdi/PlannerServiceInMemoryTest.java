@@ -8,6 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import si.skupina7.cdi.exceptions.CityNotFoundException;
 import si.skupina7.cdi.exceptions.InvalidCalendarException;
 import si.skupina7.cdi.model.*;
+import si.skupina7.persistence.model.Reminder;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
