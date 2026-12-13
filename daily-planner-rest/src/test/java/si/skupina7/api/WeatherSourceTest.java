@@ -48,7 +48,8 @@ public class WeatherSourceTest {
         assertEquals("Test rain", result.getPrecipitation());
         assertEquals("Test skies", result.getCloudCover());
         assertEquals("Test weather response", result.getDescription());
-    }
+     verify(service).getCurrentWeather("Test city");
+     }
 
     @Test
     void testGetCurrentWeatherInvalidWeatherException(){
