@@ -18,7 +18,7 @@ import si.skupina7.api.model.Reminder;
 import si.skupina7.api.model.ReminderList;
 import si.skupina7.api.model.ReminderPatchRequest;
 import si.skupina7.api.model.ReminderRequest;
-import si.skupina7.cdi.RemindersService;
+import si.skupina7.cdi.ReminderService;
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 
 @ExtendWith (MockitoExtension.class)
@@ -27,10 +27,10 @@ public class RemindersSourceTest {
     private static final OffsetDateTime DUE_AT = OffsetDateTime.parse("2026-12-05T13:14:00+01:00");
 
     // a domain reminder (id, content, dueAt, sentAt) that the mock will return
-    private final si.skupina7.cdi.model.Reminder REMINDER = new si.skupina7.cdi.model.Reminder("1", "Test reminder", DUE_AT, null);
+    private final si.skupina7.persistence.model.Reminder REMINDER = new si.skupina7.persistence.model.Reminder("1", "Test reminder", DUE_AT, null);
     
     @Mock // create a fake
-    RemindersService service;
+    ReminderService service;
 
     @InjectMocks // create a real object and give it the mocks
     RemindersSource source; // the class that we are testing
@@ -73,7 +73,8 @@ public class RemindersSourceTest {
 
     @Test
     void testGetAllReminders() {
-        when(service.getAllReminders(DUE_AT)).thenReturn(new si.skupina7.cdi.model.ReminderList(List.of(REMINDER))); // when the service gets this domain request, return a list with REMINDER
+        when(service.getAllReminders(DUE_AT))
+            .thenReturn(List.of(REMINDER));
 
         ReminderList result = source.getAllReminders(DUE_AT);
         assertEquals(1, result.getReminders().size());    // check that the list has one item (REMINDER)
@@ -84,7 +85,7 @@ public class RemindersSourceTest {
     
      @Test
     void testGetPersonReminders() {
-        when(service.getPersonReminders()).thenReturn(new si.skupina7.cdi.model.ReminderList(List.of(REMINDER)));
+        when(service.getPersonReminders()).thenReturn(List.of(REMINDER));
 
         ReminderList result = source.getPersonReminders();
         assertEquals(1, result.getReminders().size());
@@ -105,7 +106,7 @@ public class RemindersSourceTest {
         patchRequest.setContent("Updated content");
         patchRequest.setDueAt(DUE_AT);
 
-        si.skupina7.cdi.model.Reminder updated = new si.skupina7.cdi.model.Reminder("1", "Updated content", DUE_AT, null);
+        si.skupina7.persistence.model.Reminder updated = new si.skupina7.persistence.model.Reminder("1", "Updated content", DUE_AT, null);
     
         // answer only for id = "1" and an equal domain patch request
         when(service.patchRemindersUser("1", new si.skupina7.cdi.model.ReminderPatchRequest("Updated content", DUE_AT)))

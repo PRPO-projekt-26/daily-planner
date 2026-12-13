@@ -26,26 +26,29 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 import si.skupina7.cdi.exceptions.ReminderNotFoundException;
-import si.skupina7.cdi.model.Reminder;
-import si.skupina7.cdi.model.ReminderList;
 import si.skupina7.cdi.model.ReminderPatchRequest;
 import si.skupina7.cdi.model.ReminderRequest;
+import si.skupina7.persistence.ReminderPersistenceService;
+import si.skupina7.persistence.model.Reminder;
+
 
 @ExtendWith (MockitoExtension.class)
-public class RemindersServiceInMemoryTest {
+public class ReminderServiceImplTest {
 
     private static final OffsetDateTime DUE_AT = OffsetDateTime.parse("2026-12-05T13:14:00+01:00");
     private static final OffsetDateTime SENT_AT = OffsetDateTime.parse("2026-12-07T13:14:00+01:00");
 
 
 
-    @Mock RemindersRepository repo;
+    @Mock 
+    ReminderPersistenceService persistence;
 
-    @InjectMocks RemindersServiceInMemory service;
+    @InjectMocks 
+    ReminderServiceImpl service;
 
     @Test 
     void testCreateReminder(){
-        when(repo.save(any(Reminder.class))).thenAnswer(call -> call.getArgument(0));
+        when(persistence.save(any(Reminder.class))).thenAnswer(call -> call.getArgument(0));
 
         Reminder result = service.createReminder(new ReminderRequest("Test reminder", DUE_AT));
 
@@ -53,7 +56,7 @@ public class RemindersServiceInMemoryTest {
         assertEquals("Test reminder", result.content());
         assertEquals(DUE_AT, result.dueAt());
         assertNull(result.sentAt());
-        verify(repo).save(result);
+        verify(persistence).save(result);
     }
     
 
@@ -69,9 +72,9 @@ public class RemindersServiceInMemoryTest {
     @MethodSource ("invalidReminderRequests")
     void testCreateReminderInvalid(ReminderRequest request){
         assertThrows(InvalidReminderException.class, () -> service.createReminder(request));
-       verify(repo, never()).save(any());
+       verify(persistence, never()).save(any());
 
-       // verify(repo, ...) checks which calls were made to the mock object, and in this case, we want to ensure that the save method was never called when an invalid request is provided.
+       // verify(persistence, ...) checks which calls were made to the mock object, and in this case, we want to ensure that the save method was never called when an invalid request is provided.
        // never() expects zero calls
        // .save() is the method we are checking for calls
        // any() whatever argument was passed to the save method, we don't care about the specific argument in this case, we just want to ensure that it was never called. the argument can be even null!
@@ -82,20 +85,20 @@ public class RemindersServiceInMemoryTest {
     @Test 
     void testDeleteReminder() {
         // 1. pretend reminder "1" exists and gets deleted
-        when(repo.deleteById("1")).thenReturn(true);  
+        when(persistence.delete("1")).thenReturn(true);  
         // 2. call the method being tested
         service.deleteReminder("1");                
         // 3. check the service asked the repo to delete "1"
-        verify(repo).deleteById("1");                       
+        verify(persistence).delete("1");                       
     }
 
     @Test void testDeleteReminderNotFound() {
         // 1. pretend there is no reminder "1"
-        when(repo.deleteById("1")).thenReturn(false);
+        when(persistence.delete("1")).thenReturn(false);
         // 2. expect this exception
         assertThrows(ReminderNotFoundException.class, () -> service.deleteReminder("1"));
         // 3. check a delete was attempted
-        verify(repo).deleteById("1");
+        verify(persistence).delete("1");
     }
 
     @Test 
@@ -104,10 +107,10 @@ public class RemindersServiceInMemoryTest {
         Reminder r2 = new Reminder("2", "Reminder 2", DUE_AT.plusDays(1), SENT_AT);
         Reminder r3 = new Reminder("3", "Reminder 3", DUE_AT.minusDays(1), null);
 
-        when(repo.findAllDueBefore(null)).thenReturn(Arrays.asList(r1, r2, r3));
+        when(persistence.findAllDueAtBefore(null)).thenReturn(Arrays.asList(r1, r2, r3));
 
-        ReminderList result = service.getAllReminders(null);
-        assertEquals(List.of(r3, r1), result.reminders());
+        List<Reminder> result = service.getAllReminders(null);
+        assertEquals(List.of(r3, r1), result);
     }
 
     @Test 
@@ -118,10 +121,10 @@ public class RemindersServiceInMemoryTest {
         Reminder r2 = new Reminder("2", "Reminder 2", DUE_AT.plusDays(1), SENT_AT);
         Reminder r3 = new Reminder("3", "Reminder 3", DUE_AT.minusDays(1), null);
 
-        when(repo.findAllDueBefore(dueBefore)).thenReturn(Arrays.asList(r1, r2, r3));
+        when(persistence.findAllDueAtBefore(dueBefore)).thenReturn(Arrays.asList(r1, r2, r3));
 
-        ReminderList result = service.getAllReminders(dueBefore);
-        assertEquals(List.of(r3,r1), result.reminders());
+        List<Reminder> result = service.getAllReminders(dueBefore);
+        assertEquals(List.of(r3,r1), result);
     }
 
 
@@ -131,16 +134,16 @@ public class RemindersServiceInMemoryTest {
         Reminder r2 = new Reminder("2", "Reminder 2", DUE_AT.plusDays(1), SENT_AT);
         Reminder r3 = new Reminder("3", "Reminder 3", DUE_AT.minusDays(1), null);
 
-        when(repo.findAll()).thenReturn(Arrays.asList(r1, r2, r3));
+        when(persistence.findAll()).thenReturn(Arrays.asList(r1, r2, r3));
 
-        ReminderList result = service.getPersonReminders();
-        assertEquals(List.of(r3, r1, r2), result.reminders());
+        List<Reminder> result = service.getPersonReminders();
+        assertEquals(List.of(r3, r1, r2), result);
     }
 
 
-    // helper for updating reminders in the repo
+    // Helper that simulates updating a reminder through the persistence service.
     private void mockUpdate(Reminder old) {
-        when(repo.update(eq("1"), any())).thenAnswer(call -> {
+        when(persistence.update(eq("1"), any())).thenAnswer(call -> {
             UnaryOperator<Reminder> change = call.getArgument(1);
             return Optional.of(change.apply(old));
         });
@@ -163,7 +166,7 @@ public class RemindersServiceInMemoryTest {
 
     @Test
     void testPatchRemindersNotFound() {
-        when(repo.update(eq("1"), any())).thenReturn(Optional.empty());
+        when(persistence.update(eq("1"), any())).thenReturn(Optional.empty());
         assertThrows(ReminderNotFoundException.class, () -> service.patchReminders("1"));
     }
         
@@ -197,12 +200,12 @@ public class RemindersServiceInMemoryTest {
         assertThrows(InvalidReminderException.class,
                 () -> service.patchRemindersUser("1", null));
 
-        verify(repo, never()).update(any(), any());
+        verify(persistence, never()).update(any(), any());
     }
 
     @Test
     void testPatchRemindersUserNotFound() {
-        when(repo.update(eq("1"), any())).thenReturn(Optional.empty());
+        when(persistence.update(eq("1"), any())).thenReturn(Optional.empty());
 
         assertThrows(ReminderNotFoundException.class,
                 () -> service.patchRemindersUser("1", new ReminderPatchRequest("New content", DUE_AT)));

@@ -1,6 +1,8 @@
 package si.skupina7.api;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -8,17 +10,18 @@ import si.skupina7.api.model.Reminder;
 import si.skupina7.api.model.ReminderList;
 import si.skupina7.api.model.ReminderPatchRequest;
 import si.skupina7.api.model.ReminderRequest;
-import si.skupina7.cdi.RemindersService;
+import si.skupina7.cdi.ReminderService;
+
 
 @ApplicationScoped
 public class RemindersSource implements RemindersApi {
     
 
- private final RemindersService service;
+ private final ReminderService service;
 
     @Inject 
-    RemindersSource(RemindersService reminderService) {
-        this.service = reminderService;
+    RemindersSource(ReminderService service) {
+        this.service = service;
     }
 
 
@@ -125,14 +128,22 @@ public class RemindersSource implements RemindersApi {
     }
     
     
-    private static Reminder to_DTO(si.skupina7.cdi.model.Reminder reminder){
+   
+    private static Reminder to_DTO(si.skupina7.persistence.model.Reminder reminder){
         return new Reminder(reminder.id(), reminder.content(), reminder.dueAt(), reminder.sentAt());
     }
     
     
-    private static ReminderList to_DTO(si.skupina7.cdi.model.ReminderList reminderList) {
+    private static ReminderList to_DTO(List<si.skupina7.persistence.model.Reminder> reminderList) {
+        
         ReminderList list = new ReminderList();
-        list.setReminders(reminderList.reminders().stream().map(RemindersSource::to_DTO).toList());
+        List<si.skupina7.api.model.Reminder> reminders = new ArrayList<>();
+
+        for (si.skupina7.persistence.model.Reminder r : reminderList) {
+            reminders.add(to_DTO(r));
+        }
+
+        list.setReminders(reminders);
         return list;
     }
 }

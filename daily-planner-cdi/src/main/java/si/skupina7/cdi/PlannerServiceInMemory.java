@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import si.skupina7.cdi.exceptions.InvalidCalendarException;
 import si.skupina7.cdi.model.*;
+import si.skupina7.persistence.model.Reminder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
