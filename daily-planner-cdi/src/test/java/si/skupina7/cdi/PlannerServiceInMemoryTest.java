@@ -86,7 +86,7 @@ public class PlannerServiceInMemoryTest {
     void testGetDailyOverviewWeatherException() {
         when(repo.findEventsForDay(DATE)).thenReturn(List.of());
         when(repo.findReminders()).thenReturn(List.of());
-        when(weatherService.getCurrentWeather(anyString())).thenThrow(new CityNotFoundException(anyString()));
+        when(weatherService.getCurrentWeather(anyString())).thenThrow(new CityNotFoundException("Ljubljana"));
 
         assertThrows(CityNotFoundException.class, () -> service.getDailyOverview(DATE));
     }
