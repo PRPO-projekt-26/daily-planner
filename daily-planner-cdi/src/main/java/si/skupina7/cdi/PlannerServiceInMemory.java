@@ -13,14 +13,17 @@ import java.util.List;
 @ApplicationScoped
 public class PlannerServiceInMemory implements PlannerService {
 
+    private static final String CITY = "Ljubljana";
+
+    private final WeatherService weatherService;
+    private final PlannerRepository repo;
+
     @Inject
-    WeatherService weatherService;
+    PlannerServiceInMemory(WeatherService ws, PlannerRepository r){
+        this.weatherService = ws;
+        this.repo = r;
+    }
 
-
-    private final String city = "Ljubljana";
-    private final List<Reminder> remindersList = new ArrayList<>();
-    private final List<ScheduleEvent> events = new ArrayList<>();
-    private final List<CalendarDay> calendarDays = new ArrayList<>();
 
     @Override
     public DailyOverview getDailyOverview(LocalDate date) {
@@ -42,9 +45,9 @@ public class PlannerServiceInMemory implements PlannerService {
 
         DailyOverview dailyOverview = new DailyOverview(
                 date,
-                events,
-                remindersList.stream().limit(3).toList(),
-                weatherService.getCurrentWeather(city)
+                repo.findEventsForDay(date),
+                repo.findReminders().stream().limit(3).toList(),
+                weatherService.getCurrentWeather(CITY)
         );
 
         return dailyOverview;
@@ -77,7 +80,7 @@ public class PlannerServiceInMemory implements PlannerService {
         MonthlyCalendar monthlyCalendar = new MonthlyCalendar(
                 month,
                 year,
-                calendarDays
+                repo.findCalendarDays(year,month)
         );
         //Sorting will be done by database query!
 
