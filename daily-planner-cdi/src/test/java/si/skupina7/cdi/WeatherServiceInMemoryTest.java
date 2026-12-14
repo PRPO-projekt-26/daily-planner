@@ -54,7 +54,6 @@ public class WeatherServiceInMemoryTest {
         assertEquals(15.0, result.maximumTemperature());
         assertEquals(8.0, result.minimumTemperature());
         assertEquals("No rain", result.precipitation());
-        assertEquals("No rain", result.precipitation());
         assertEquals("Cloudy", result.cloudCover());
         assertEquals("Overcast", result.description());
     }
