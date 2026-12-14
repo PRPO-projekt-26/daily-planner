@@ -52,6 +52,10 @@ public class PlannerServiceInMemoryTest {
         assertEquals(DATE, result.date());
         assertEquals(events, result.schedule());
         assertEquals(weatherResponse, result.weather());
+        
+        verify(repo).findEventsForDay(DATE);
+        verify(repo).findReminders();
+        verify(weatherService).getCurrentWeather("Ljubljana");
     }
 
     @Test
