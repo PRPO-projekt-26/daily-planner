@@ -11,7 +11,7 @@ import si.skupina7.persistence.model.Reminder;
 @Entity
 @Table(name = "reminder")
 public class ReminderEntity {
-    
+
     @Id
     String id;
 
@@ -21,10 +21,14 @@ public class ReminderEntity {
     OffsetDateTime dueAt;
     @Column(name ="sent_at")
     OffsetDateTime sentAt;
+    // Google "sub" of the owner.
+    @Column(name ="user_id")
+    String userId;
 
 
-    static ReminderEntity fromReminder(Reminder reminder) {
+    static ReminderEntity fromReminder(String userId, Reminder reminder) {
         ReminderEntity entity = new ReminderEntity();
+        entity.userId = userId;
         entity.id = reminder.id();
         entity.content = reminder.content();
         entity.dueAt = reminder.dueAt();
@@ -36,10 +40,10 @@ public class ReminderEntity {
         return new Reminder(id, content, dueAt, sentAt);
     }
 
-    
+
     public OffsetDateTime getDueAt() {
-    return dueAt;
-}
+        return dueAt;
+    }
 }
 
 

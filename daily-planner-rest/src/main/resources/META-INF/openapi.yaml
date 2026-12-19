@@ -2,7 +2,7 @@ openapi: "3.0.3"
 info:
   title: "Daily Planner REST API"
   description: "API for managing daily tasks and planning."
-  version: "1.0.0"
+  version: "1.1.0"
 servers:
   - url: "http://localhost:8080/api/v1"
 
@@ -11,14 +11,36 @@ tags:
     description: "Daily overview and calendar operations"
   - name: "Reminders"
     description: "Reminder management"
+  - name: "Weather"
+    description: "Weather information"
+  - name: "Users"
+    description: "The signed-in user"
 
 paths:
 
-  
+  /users/me:
+    # CURRENT USER
+    get:
+      tags:
+        - "Users"
+      summary: "Get the signed-in user"
+      description: "Returns the profile of the signed-in user. The user is created automatically on first sign-in."
+      operationId: "getCurrentUser"
+      responses:
+        '200':
+          description: "User retrieved successfully"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+
+        '404':
+          description: "User not found"
+
 
   /planner/daily:
     # DAILY OVERVIEW
-    # is called every time that the user opens the app 
+    # is called every time that the user opens the app
     get:
       tags:
         - "Planner"
@@ -26,17 +48,17 @@ paths:
       description: "Returns the person's daily schedule and calendar, top 3 reminder and weather forecast."
       operationId: "getDailyOverview"
 
-      # Have decided not to add the parametrers for the filering and sorting as it will happen in 
+      # Have decided not to add the parametrers for the filering and sorting as it will happen in
       # backend with a query. The only order we want is ascending and only the events which endTime is biger than current time.
       parameters:
-      - name: "date"
-        in: "query"
-        required: false
-        description: "The date for which events should be retrieved. Defaults to today."
-        schema:
-          type: "string"
-          format: "date"
-          example: "2026-05-21"
+        - name: "date"
+          in: query
+          required: false
+          description: "The date for which events should be retrieved. Defaults to today."
+          schema:
+            type: string
+            format: date
+            example: "2026-05-21"
 
       responses:
         '200':
@@ -49,7 +71,7 @@ paths:
         '404':
           description: "User not found"
 
-  
+
 
   /planner/calendars/{year}/{month}:
     # MONTHLY CALENDAR
@@ -201,17 +223,17 @@ paths:
 
         '400':
           description: "Invalid reminder data"
-        
+
         '404':
           description: "Reminder not found"
 
 
-  
+
 
   /planner/reminders:
 
-  # GET ALL REMINDERS
-  # is call by the system(app) for sending notifications to users
+    # GET ALL REMINDERS
+    # is call by the system(app) for sending notifications to users
     get:
       tags:
         - "Reminders"
@@ -222,9 +244,9 @@ paths:
       parameters:
         - name: "dueBefore"
           in: "query"
-          required: false 
+          required: false
           description: "Retrieves only the reminders that are due before the specified date and time"
-          schema: 
+          schema:
             type: "string"
             format: "date-time"
             example: "2026-05-12T16:30:00+01:00"
@@ -237,7 +259,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReminderList'
 
-  
+
   /planner/reminders/{reminderId}:
     # PATCH REMINDER
     # is called by the app after sending the push notification for the reminder with reminderId
@@ -257,7 +279,7 @@ paths:
       responses:
         '204':
           description: "Reminder updated successfully"
-        
+
         '404':
           description: "Reminder not found"
 
@@ -268,9 +290,9 @@ paths:
       summary: "Get current weather information"
       description: "Retrieve the current weather information for a specified location."
       operationId: "getCurrentWeather"
-      
+
       # specified parameters exist only in this operation, so they are defined here!
-      parameters: 
+      parameters:
         - name: "city"
           in: "query"
           required: true
@@ -294,6 +316,23 @@ components:
 
   schemas:
 
+    # USER
+    UserProfile:
+      type: "object"
+      required:
+        - "id"
+      properties:
+        id:
+          type: "string"
+          description: "Unique user ID (Google sub)"
+          example: "110169484474386276334"
+        email:
+          type: "string"
+          example: "student@gmail.com"
+        name:
+          type: "string"
+          example: "Amilia Erhart"
+
     # REMINDERS
     # this is the body of the request when the user is creating an new one
     ReminderRequest:
@@ -309,7 +348,7 @@ components:
 
         dueAt:
           type: "string"
-          format: "date-time" 
+          format: "date-time"
           description: "Date and time of the task in the content"
           example: "2026-05-12T16:30:00+01:00" # YYYY-MM-DDTHH:MM:SS+zamik(HH:MM)
 

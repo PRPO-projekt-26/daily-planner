@@ -9,7 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 import si.skupina7.cdi.exceptions.ReminderNotFoundException;
-import si.skupina7.cdi.model.ReminderPatchRequest;                  
+import si.skupina7.cdi.model.ReminderPatchRequest;
 import si.skupina7.cdi.model.ReminderRequest;
 import si.skupina7.persistence.ReminderPersistenceService;
 import si.skupina7.persistence.model.Reminder; // this is the only object that we store in the database, all other objects are DTOs that are used for communication with the outside world
@@ -17,25 +17,23 @@ import si.skupina7.persistence.model.Reminder; // this is the only object that w
 
 @ApplicationScoped
 public class ReminderServiceImpl implements ReminderService {
-    
 
-    @Inject 
+
+    @Inject
     ReminderPersistenceService persistenceService;
 
-    // TODO: this is a temporary solution until we implement user management, so we will assume that the user always exists
+    /**
+     * Creates a reminder belonging to the user.
+     *
+     * @param reminderRequest
+     * @return Reminder created successfully
+     * @return Invalid reminder data
+     * @return User not found
+     */
+    @Override
+    public Reminder createReminder(String userId, ReminderRequest reminderRequest) {
 
-/**
-* Creates a reminder belonging to the user.
- *
- * @param reminderRequest 
- * @return Reminder created successfully
- * @return Invalid reminder data
- * @return User not found
- */
-    @Override 
-    public Reminder createReminder(ReminderRequest reminderRequest) {
-
-        // err 400 invalid data: 
+        // err 400 invalid data:
         if (reminderRequest == null || reminderRequest.content() == null || reminderRequest.dueAt() == null) {
             throw new InvalidReminderException();
         }
@@ -46,26 +44,27 @@ public class ReminderServiceImpl implements ReminderService {
         }
 
         Reminder reminder = new Reminder(
-            UUID.randomUUID().toString(),
-            reminderRequest.content(),
-            reminderRequest.dueAt(),
-            null
+                UUID.randomUUID().toString(),
+                reminderRequest.content(),
+                reminderRequest.dueAt(),
+                null
         );
 
-        return persistenceService.save(reminder);
+        return persistenceService.save(userId, reminder);
     }
 
 
-     /**
+    /**
      * Deletes a reminder using its unique id
      *
      * @param reminderId Unique ID of the reminder
      * @return Reminder deleted successfully
      * @return Reminder not found
      */
-    @Override 
-    public void deleteReminder(String reminderId) {
-        if(!persistenceService.delete(reminderId)) {
+    @Override
+    public void deleteReminder(String userId, String reminderId) {
+        // also false when the reminder belongs to another user -> 404, so ids of other people's reminders are not revealed
+        if(!persistenceService.deleteForUser(userId, reminderId)) {
             throw new ReminderNotFoundException(reminderId);
         }
     }
@@ -87,7 +86,7 @@ public class ReminderServiceImpl implements ReminderService {
             }
         }
         filteredReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
-        
+
         return filteredReminders;
     }
 
@@ -99,11 +98,9 @@ public class ReminderServiceImpl implements ReminderService {
      * @return User not found
      */
     @Override
-    public List<Reminder> getPersonReminders() {
-        List<Reminder> allReminders = persistenceService.findAll();
+    public List<Reminder> getPersonReminders(String userId) {
+        List<Reminder> allReminders = persistenceService.findAllForUser(userId);
         allReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
-        
-        // 404 user not found:
 
         return allReminders;
     }
@@ -116,11 +113,11 @@ public class ReminderServiceImpl implements ReminderService {
      * @return Reminder updated successfully
      * @return Reminder not found
      */
-    @Override 
+    @Override
     public Reminder patchReminders(String reminderId) {
         return persistenceService.update(reminderId, old -> new Reminder(
-                    old.id(), old.content(), old.dueAt(), OffsetDateTime.now()))
-            .orElseThrow(() -> new ReminderNotFoundException(reminderId));
+                        old.id(), old.content(), old.dueAt(), OffsetDateTime.now()))
+                .orElseThrow(() -> new ReminderNotFoundException(reminderId));
     }
 
 
@@ -128,13 +125,13 @@ public class ReminderServiceImpl implements ReminderService {
      * Updates the reminder using its unique id. Only the content and dueAt parameters can be updated.
      *
      * @param reminderId Unique ID of the reminder
-     * @param reminderPatchRequest 
+     * @param reminderPatchRequest
      * @return Reminder updated successfully
      * @return Invalid reminder data
      * @return Reminder not found
      */
     @Override
-    public Reminder patchRemindersUser(String reminderId, ReminderPatchRequest request) {
+    public Reminder patchRemindersUser(String userId, String reminderId, ReminderPatchRequest request) {
         if (request == null) {
             throw new InvalidReminderException();
         }
@@ -144,12 +141,12 @@ public class ReminderServiceImpl implements ReminderService {
             throw new InvalidReminderException();
         }
 
-        return persistenceService.update(reminderId, old -> new Reminder(
-                    old.id(),
-                    request.content() != null ? request.content() : old.content(),
-                    request.dueAt() != null ? request.dueAt() : old.dueAt(),
-                    null))
-            .orElseThrow(() -> new ReminderNotFoundException(reminderId));
+        return persistenceService.updateForUser(userId, reminderId, old -> new Reminder(
+                        old.id(),
+                        request.content() != null ? request.content() : old.content(),
+                        request.dueAt() != null ? request.dueAt() : old.dueAt(),
+                        null))
+                .orElseThrow(() -> new ReminderNotFoundException(reminderId));
     }
 }
 

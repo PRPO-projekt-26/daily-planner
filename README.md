@@ -52,15 +52,15 @@ It gives the user a quick overview of the day so they can prepare for it more ea
 ## Data base
 You can run the data base in the background with:
 ```bash
-docker compose -f deployment/docker-compose.yml up -d
+docker compose -f deployment/docker-compose.yaml up -d
 ```
 To delete the container without deleting the data use:
 ```bash
-docker compose -f deployment/docker-compose.yml down
+docker compose -f deployment/docker-compose.yaml down
 ```
 If you would like to delete the data use:
 ```bash
-docker compose -f deployment/docker-compose.yml down -v
+docker compose -f deployment/docker-compose.yaml down -v
 ```
 
 ## Build and run

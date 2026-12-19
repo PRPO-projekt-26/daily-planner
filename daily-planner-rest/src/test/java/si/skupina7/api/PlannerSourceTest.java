@@ -1,5 +1,6 @@
 package si.skupina7.api;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -28,10 +30,14 @@ public class PlannerSourceTest {
     @Mock
     PlannerService service;
 
+    @Mock
+    CurrentUser currentUser;
+
     @InjectMocks
     PlannerSource source;
 
     private static final LocalDate DATE = LocalDate.of(2026, 5, 21);
+    private static final String USER = "user-1";
     private static final si.skupina7.cdi.model.WeatherResponse WEATHER_RESPONSE =  new si.skupina7.cdi.model.WeatherResponse(
             "Test city",
             20.4,
@@ -52,9 +58,14 @@ public class PlannerSourceTest {
     private final MonthlyCalendar calendar = new MonthlyCalendar(12,2026, new ArrayList<>());
 
 
+    @BeforeEach
+    void signIn() {
+        lenient().when(currentUser.id()).thenReturn(USER);
+    }
+
     @Test
     void testGetDailyOverview(){
-        when(service.getDailyOverview(DATE)).thenReturn(response);
+        when(service.getDailyOverview(USER, DATE)).thenReturn(response);
 
         si.skupina7.api.model.DailyOverview result = source.getDailyOverview(DATE);
 
@@ -71,24 +82,24 @@ public class PlannerSourceTest {
         assertEquals("Test skies", weatherResult.getCloudCover());
         assertEquals("Test weather response", weatherResult.getDescription());
 
-        verify(service).getDailyOverview(DATE);
+        verify(service).getDailyOverview(USER, DATE);
     }
 
     @Test
     void testGetMonthlyCalendar(){
-        when(service.getMonthlyCalendar(12, 2026)).thenReturn(calendar);
+        when(service.getMonthlyCalendar(USER, 12, 2026)).thenReturn(calendar);
 
         si.skupina7.api.model.MonthlyCalendar result = source.getMonthlyCalendar(12,2026);
 
         assertEquals(12, result.getMonth());
         assertEquals(2026, result.getYear());
         assertEquals(new ArrayList<>(), result.getDays());
-        verify(service).getMonthlyCalendar(12, 2026);
-        }
+        verify(service).getMonthlyCalendar(USER, 12, 2026);
+    }
 
     @Test
     void testGetMonthlyCalendarInvalidCalendarException(){
-        when(service.getMonthlyCalendar(18, 2026)).thenThrow(new InvalidCalendarException("The month parameter must be between 01 and 12."));
+        when(service.getMonthlyCalendar(USER, 18, 2026)).thenThrow(new InvalidCalendarException("The month parameter must be between 01 and 12."));
 
         assertThrows(InvalidCalendarException.class, () -> source.getMonthlyCalendar(18, 2026));
     }

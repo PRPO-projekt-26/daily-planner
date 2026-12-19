@@ -16,13 +16,25 @@ public class ReminderPersistenceService {
     @Inject
     ReminderDao dao;
 
-    public Reminder save(Reminder reminder) {
-        return dao.save(reminder);
+    // user
+
+    public Reminder save(String userId, Reminder reminder) {
+        return dao.save(userId, reminder);
     }
 
-    public boolean delete(String id) {
-        return dao.delete(id);
+    public boolean deleteForUser(String userId, String reminderId) {
+        return dao.deleteForUser(userId, reminderId);
     }
+
+    public List<Reminder> findAllForUser(String userId) {
+        return dao.findAllForUser(userId);
+    }
+
+    public Optional<Reminder> updateForUser(String userId, String reminderId, UnaryOperator<Reminder> updateFunction) {
+        return dao.updateForUser(userId, reminderId, updateFunction);
+    }
+
+    // system
 
     public List<Reminder> findAllDueAtBefore(OffsetDateTime dueBefore) {
         return dao.findAllDueAtBefore(dueBefore);

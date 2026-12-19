@@ -26,9 +26,7 @@ public class PlannerServiceInMemory implements PlannerService {
 
 
     @Override
-    public DailyOverview getDailyOverview(LocalDate date) {
-
-        //TODO: 404 user not found
+    public DailyOverview getDailyOverview(String userId, LocalDate date) {
 
         if (date == null) {
             date = LocalDate.now();
@@ -45,8 +43,8 @@ public class PlannerServiceInMemory implements PlannerService {
 
         DailyOverview dailyOverview = new DailyOverview(
                 date,
-                repo.findEventsForDay(date),
-                repo.findReminders().stream().limit(3).toList(),
+                repo.findEventsForDay(userId, date),
+                repo.findReminders(userId).stream().limit(3).toList(),
                 weatherService.getCurrentWeather(CITY)
         );
 
@@ -54,9 +52,7 @@ public class PlannerServiceInMemory implements PlannerService {
     }
 
     @Override
-    public MonthlyCalendar getMonthlyCalendar(Integer month, Integer year) {
-
-        //TODO: 404 user not found
+    public MonthlyCalendar getMonthlyCalendar(String userId, Integer month, Integer year) {
 
         LocalDate today = LocalDate.now();
 
@@ -80,7 +76,7 @@ public class PlannerServiceInMemory implements PlannerService {
         MonthlyCalendar monthlyCalendar = new MonthlyCalendar(
                 month,
                 year,
-                repo.findCalendarDays(year,month)
+                repo.findCalendarDays(userId, year, month)
         );
         //Sorting will be done by database query!
 

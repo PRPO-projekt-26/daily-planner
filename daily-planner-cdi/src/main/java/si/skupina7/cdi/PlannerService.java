@@ -8,8 +8,8 @@ import java.time.LocalDate;
 
 public interface PlannerService {
 
-    DailyOverview getDailyOverview(LocalDate date);
+    DailyOverview getDailyOverview(String userId, LocalDate date);
 
-    MonthlyCalendar getMonthlyCalendar(Integer month, Integer year);
+    MonthlyCalendar getMonthlyCalendar(String userId, Integer month, Integer year);
 
 }
