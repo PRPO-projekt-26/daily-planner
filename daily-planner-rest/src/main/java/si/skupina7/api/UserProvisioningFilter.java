@@ -15,10 +15,10 @@ import si.skupina7.cdi.UserService;
  the user existing, e.g. for the foreign key from reminder.user_id.
 
  Anonymous requests (weather, Swagger, ...) are skipped.
- @Blocking because it talks to the database, which must not happen on the event loop.
+ The function (filter) runs on the same thread as the endpoint, which is a worker thread 
+ because our resource methods return async (non-reactive) types and is therefore blocking by default.
  */
 @Provider
-@Blocking
 public class UserProvisioningFilter implements ContainerRequestFilter {
 
     @Inject
