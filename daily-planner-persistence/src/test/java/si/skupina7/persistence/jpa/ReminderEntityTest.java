@@ -11,7 +11,8 @@ import si.skupina7.persistence.model.Reminder;
 public class ReminderEntityTest {
 
     private final OffsetDateTime DUE_AT = OffsetDateTime.parse("2026-12-12T12:00:00Z");
-    
+    private static final String USER = "user-1";
+
 
     // Reminder -> ReminderEntity -> Reminder
     // we are testing if our conversion methods are working correctly
@@ -20,7 +21,7 @@ public class ReminderEntityTest {
     void testroundTripConversion() {
         Reminder og = new Reminder("1", "Hello World", DUE_AT, DUE_AT.plusMinutes(42));
 
-        Reminder result = ReminderEntity.fromReminder(og).toReminder();
+        Reminder result = ReminderEntity.fromReminder(USER,og).toReminder();
 
         // Assert that the original and the converted reminders are equal
         assertEquals(og, result);
@@ -32,7 +33,7 @@ public class ReminderEntityTest {
     void testunsentReminderHasNullSentAt() {
         Reminder og = new Reminder("2", "Is sentAt still null?", DUE_AT, null);
 
-        ReminderEntity entity = ReminderEntity.fromReminder(og);
+        ReminderEntity entity = ReminderEntity.fromReminder(USER,og);
 
         assertNull(entity.toReminder().sentAt());
         assertEquals(DUE_AT, entity.getDueAt());

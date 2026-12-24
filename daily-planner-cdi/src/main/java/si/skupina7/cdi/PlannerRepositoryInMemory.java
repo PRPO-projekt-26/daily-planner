@@ -16,17 +16,17 @@ public class PlannerRepositoryInMemory implements PlannerRepository {
     private final List<CalendarDay> calendarDays = new ArrayList<>();
 
     @Override
-    public List<ScheduleEvent> findEventsForDay(LocalDate date) {
+    public List<ScheduleEvent> findEventsForDay(String userId, LocalDate date) {
         return events;
     }
 
     @Override
-    public List<Reminder> findReminders() {
+    public List<Reminder> findReminders(String userId) {
         return reminders;
     }
 
     @Override
-    public List<CalendarDay> findCalendarDays(Integer year, Integer month) {
+    public List<CalendarDay> findCalendarDays(String userId, Integer year, Integer month) {
         return calendarDays;
     }
 }

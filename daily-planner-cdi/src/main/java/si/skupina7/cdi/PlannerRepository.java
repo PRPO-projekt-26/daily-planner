@@ -9,9 +9,9 @@ import java.util.List;
 
 public interface PlannerRepository {
 
-    List<ScheduleEvent> findEventsForDay(LocalDate date);
-    List<Reminder> findReminders();
-    List<CalendarDay> findCalendarDays(Integer year, Integer month);
+    List<ScheduleEvent> findEventsForDay(String userId, LocalDate date);
+    List<Reminder> findReminders(String userId);
+    List<CalendarDay> findCalendarDays(String userId, Integer year, Integer month);
 
 }
 

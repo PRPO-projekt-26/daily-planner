@@ -1,5 +1,6 @@
 package si.skupina7.api;
 
+import io.quarkus.security.Authenticated;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import si.skupina7.api.model.*;
@@ -10,26 +11,29 @@ import java.util.List;
 
 
 @ApplicationScoped
+@Authenticated
 public class PlannerSource implements PlannerApi {
 
     private final PlannerService service;
+    private final CurrentUser currentUser;
 
     @Inject
-    PlannerSource(PlannerService plannerService){
+    PlannerSource(PlannerService plannerService, CurrentUser currentUser){
         this.service = plannerService;
+        this.currentUser = currentUser;
     }
 
     @Override
     public DailyOverview getDailyOverview(LocalDate date){
 
-        return to_Dto_DailyOverview(service.getDailyOverview(date));
+        return to_Dto_DailyOverview(service.getDailyOverview(currentUser.id(), date));
     }
 
 
     @Override
     public MonthlyCalendar getMonthlyCalendar(Integer month, Integer year){
 
-        return to_Dto_MonthlyCalendar(service.getMonthlyCalendar(month,year));
+        return to_Dto_MonthlyCalendar(service.getMonthlyCalendar(currentUser.id(), month, year));
     }
 
     private static ScheduleEvent.SourceEnum to_Dto_enum(si.skupina7.cdi.model.ScheduleEvent.EventSource source) {

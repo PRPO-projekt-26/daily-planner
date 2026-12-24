@@ -27,4 +27,37 @@
         </createTable>
     </changeSet>
 
+    <!-- users: one row per Google account. The id is Google's sub -->
+    <changeSet id="2" author="daily-planner">
+        <createTable tableName="users">
+            <column name="id" type="VARCHAR(255)">
+                <constraints primaryKey="true" primaryKeyName="pk_users"/>
+            </column>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- every reminder now belongs to exactly one user.
+         Reminders created before user management have no owner, so they are removed
+         (a NOT NULL column cannot be added to rows that have no value for it). -->
+    <changeSet id="3" author="daily-planner">
+        <delete tableName="reminder"/>
+        <addColumn tableName="reminder">
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"
+                             foreignKeyName="fk_reminder_user"
+                             references="users(id)"
+                             deleteCascade="true"/>
+            </column>
+        </addColumn>
+        <createIndex tableName="reminder" indexName="idx_reminder_user_id">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>
+

@@ -7,19 +7,19 @@ import si.skupina7.cdi.model.ReminderPatchRequest;
 import si.skupina7.cdi.model.ReminderRequest;
 import si.skupina7.persistence.model.Reminder;
 
-
+// getAllReminders and patchReminders are SYSTEM operations (notifications) and have no user.
 public interface ReminderService {
-    
-    Reminder createReminder(ReminderRequest reminderRequest);
 
-    void deleteReminder(String reminderId);
+    Reminder createReminder(String userId, ReminderRequest reminderRequest);
+
+    void deleteReminder(String userId, String reminderId);
 
     List<Reminder> getAllReminders(OffsetDateTime dueBefore);
 
-    List<Reminder> getPersonReminders();
+    List<Reminder> getPersonReminders(String userId);
 
     Reminder patchReminders(String reminderId);
 
-    Reminder patchRemindersUser(String reminderId, ReminderPatchRequest reminderPatchRequest);
+    Reminder patchRemindersUser(String userId, String reminderId, ReminderPatchRequest reminderPatchRequest);
 }
 

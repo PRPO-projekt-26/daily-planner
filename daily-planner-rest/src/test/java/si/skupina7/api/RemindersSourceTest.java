@@ -6,12 +6,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import si.skupina7.api.model.Reminder;
@@ -28,13 +29,21 @@ public class RemindersSourceTest {
 
     // a domain reminder (id, content, dueAt, sentAt) that the mock will return
     private final si.skupina7.persistence.model.Reminder REMINDER = new si.skupina7.persistence.model.Reminder("1", "Test reminder", DUE_AT, null);
-    
+    private static final String USER = "user-1";
+
     @Mock // create a fake
     ReminderService service;
 
     @InjectMocks // create a real object and give it the mocks
     RemindersSource source; // the class that we are testing
 
+    @Mock
+    CurrentUser currentUser;                       // 1. a fake "who is signed in"
+
+    @BeforeEach
+    void signIn() {                                // 2. make it return a user id
+        lenient().when(currentUser.id()).thenReturn(USER);
+    }
 
     @Test
     void testCreateReminder() {
@@ -43,7 +52,7 @@ public class RemindersSourceTest {
         request.setDueAt(DUE_AT);
 
         // when the service gets this domain request, return REMINDER
-        when(service.createReminder(new si.skupina7.cdi.model.ReminderRequest("Test reminder", DUE_AT))).thenReturn(REMINDER);
+        when(service.createReminder(USER, new si.skupina7.cdi.model.ReminderRequest("Test reminder", DUE_AT))).thenReturn(REMINDER);
 
         Reminder result = source.createReminder(request);
         assertReminder(result); // helper method to assert the properties of the returned Reminder
@@ -58,7 +67,7 @@ public class RemindersSourceTest {
 
     @Test
     void testCreateReminderNullRequest() {
-        when(service.createReminder(null)).thenThrow(new InvalidReminderException()); // if the service gets null, it throws InvalidReminderException
+        when(service.createReminder(USER,null)).thenThrow(new InvalidReminderException()); // if the service gets null, it throws InvalidReminderException
 
         assertThrows(InvalidReminderException.class, () -> source.createReminder(null)); // calling the resource with null gives that exception
     }
@@ -67,7 +76,7 @@ public class RemindersSourceTest {
     @Test 
     void testDeleteReminder() {
         source.deleteReminder("1");
-        verify(service).deleteReminder("1");    // check that call was forwarded to the service
+        verify(service).deleteReminder(USER,"1");    // check that call was forwarded to the service
     }
 
 
@@ -85,7 +94,7 @@ public class RemindersSourceTest {
     
      @Test
     void testGetPersonReminders() {
-        when(service.getPersonReminders()).thenReturn(List.of(REMINDER));
+        when(service.getPersonReminders(USER)).thenReturn(List.of(REMINDER));
 
         ReminderList result = source.getPersonReminders();
         assertEquals(1, result.getReminders().size());
@@ -109,7 +118,7 @@ public class RemindersSourceTest {
         si.skupina7.persistence.model.Reminder updated = new si.skupina7.persistence.model.Reminder("1", "Updated content", DUE_AT, null);
     
         // answer only for id = "1" and an equal domain patch request
-        when(service.patchRemindersUser("1", new si.skupina7.cdi.model.ReminderPatchRequest("Updated content", DUE_AT)))
+        when(service.patchRemindersUser(USER,"1", new si.skupina7.cdi.model.ReminderPatchRequest("Updated content", DUE_AT)))
             .thenReturn(updated);
 
         Reminder result = source.patchRemindersUser("1", patchRequest);
@@ -121,7 +130,7 @@ public class RemindersSourceTest {
 
     @Test
     void testPatchRemindersUserNullRequest() {
-        when(service.patchRemindersUser("1", null)).thenThrow(new InvalidReminderException());
+        when(service.patchRemindersUser(USER,"1", null)).thenThrow(new InvalidReminderException());
 
         assertThrows(InvalidReminderException.class, () -> source.patchRemindersUser("1", null));
 
