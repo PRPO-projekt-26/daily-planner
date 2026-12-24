@@ -21,7 +21,8 @@ public class ReminderServiceImpl implements ReminderService {
 
     @Inject
     ReminderPersistenceService persistenceService;
-
+@Inject
+UserService userService;
     /**
      * Creates a reminder belonging to the user.
      *
