@@ -42,7 +42,8 @@ public class ReminderServiceImpl implements ReminderService {
         if (reminderRequest.content().length() > 255) {
             throw new InvalidReminderException();
         }
-
+// throws UserNotFoundErr if given user doesnt exists
+userService.getUser(userId);
         Reminder reminder = new Reminder(
                 UUID.randomUUID().toString(),
                 reminderRequest.content(),
