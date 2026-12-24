@@ -142,7 +142,7 @@ userService.getUser(userId);
         if (request.content() != null && request.content().length() > 255) {
             throw new InvalidReminderException();
         }
-
+    userService.getUser(userId);
         return persistenceService.updateForUser(userId, reminderId, old -> new Reminder(
                         old.id(),
                         request.content() != null ? request.content() : old.content(),
