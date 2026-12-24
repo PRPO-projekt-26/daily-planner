@@ -101,6 +101,7 @@ userService.getUser(userId);
      */
     @Override
     public List<Reminder> getPersonReminders(String userId) {
+        userService.getUser(userId);
         List<Reminder> allReminders = persistenceService.findAllForUser(userId);
         allReminders.sort((a,b)-> a.dueAt().compareTo(b.dueAt()));
 
