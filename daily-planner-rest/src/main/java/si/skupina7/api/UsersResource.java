@@ -8,13 +8,13 @@ import si.skupina7.cdi.UserService;
 
 @ApplicationScoped
 @Authenticated
-public class UsersSource implements UsersApi {
+public class UsersResource implements UsersApi {
 
     private final UserService service;
     private final CurrentUser currentUser;
 
     @Inject
-    UsersSource(UserService service, CurrentUser currentUser) {
+    UsersResource(UserService service, CurrentUser currentUser) {
         this.service = service;
         this.currentUser = currentUser;
     }
