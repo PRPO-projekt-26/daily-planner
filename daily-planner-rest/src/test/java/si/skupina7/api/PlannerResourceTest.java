@@ -1,31 +1,27 @@
 package si.skupina7.api;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import si.skupina7.cdi.PlannerService;
-import si.skupina7.cdi.WeatherService;
-import si.skupina7.cdi.exceptions.InvalidCalendarException;
-import si.skupina7.cdi.exceptions.InvalidWeatherException;
-import si.skupina7.cdi.model.DailyOverview;
-import si.skupina7.cdi.model.MonthlyCalendar;
-import si.skupina7.cdi.model.ScheduleEvent;
-import si.skupina7.cdi.model.WeatherResponse;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import si.skupina7.cdi.PlannerService;
+import si.skupina7.cdi.exceptions.InvalidCalendarException;
+import si.skupina7.cdi.model.DailyOverview;
+import si.skupina7.cdi.model.MonthlyCalendar;
 
 @ExtendWith(MockitoExtension.class)
-public class PlannerSourceTest {
+public class PlannerResourceTest {
 
     @Mock
     PlannerService service;
@@ -34,7 +30,7 @@ public class PlannerSourceTest {
     CurrentUser currentUser;
 
     @InjectMocks
-    PlannerSource source;
+    PlannerResource source;
 
     private static final LocalDate DATE = LocalDate.of(2026, 5, 21);
     private static final String USER = "user-1";

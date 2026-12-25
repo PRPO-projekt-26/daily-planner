@@ -23,7 +23,7 @@ import si.skupina7.cdi.ReminderService;
 import si.skupina7.cdi.exceptions.InvalidReminderException;
 
 @ExtendWith (MockitoExtension.class)
-public class RemindersSourceTest {
+public class ReminderResourceTest {
 
     private static final OffsetDateTime DUE_AT = OffsetDateTime.parse("2026-12-05T13:14:00+01:00");
 
@@ -35,7 +35,7 @@ public class RemindersSourceTest {
     ReminderService service;
 
     @InjectMocks // create a real object and give it the mocks
-    RemindersSource source; // the class that we are testing
+    RemindersResource source; // the class that we are testing
 
     @Mock
     CurrentUser currentUser;                       // 1. a fake "who is signed in"

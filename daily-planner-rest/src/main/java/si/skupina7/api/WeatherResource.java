@@ -6,12 +6,12 @@ import si.skupina7.api.model.WeatherResponse;
 import si.skupina7.cdi.WeatherService;
 
 @ApplicationScoped
-public class WeatherSource implements WeatherApi{
+public class WeatherResource implements WeatherApi{
 
     private final WeatherService weather;
 
     @Inject
-    WeatherSource(WeatherService weatherService){
+    WeatherResource(WeatherService weatherService){
         this.weather = weatherService;
     }
 
