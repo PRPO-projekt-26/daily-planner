@@ -1,5 +1,7 @@
 package si.skupina7.cdi;
 
+import java.util.List;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import si.skupina7.cdi.exceptions.UserNotFoundException;
@@ -25,5 +27,10 @@ public class UserServiceImpl implements UserService {
     public User getUser(String userId) {
         return persistenceService.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
+    }
+
+    @Override
+    public List<User> getAllUsers() {
+        return persistenceService.findAll();
     }
 }
