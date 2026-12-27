@@ -1,9 +1,9 @@
 package si.skupina7.persistence.jpa;
 
+import java.util.List;
 import java.util.Optional;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -66,4 +66,16 @@ public class JpaUserDao implements UserDao {
         }
         return Optional.of(entity.toUser());
     }
+
+
+
+    @Override
+    @Transactional
+    public List<User> findAll() {
+        // Fetch all UserEntity rows and map them to domain User records
+        return repo.listAll().stream()
+                .map(UserEntity::toUser)
+                .toList();
+}
+
 }

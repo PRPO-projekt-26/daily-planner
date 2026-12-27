@@ -1,5 +1,7 @@
 package si.skupina7.cdi;
 
+import java.util.List;
+
 import si.skupina7.persistence.model.User;
 
 public interface UserService {
@@ -9,4 +11,7 @@ public interface UserService {
     User registerLogin(String userId, String email, String name);
 
     User getUser(String userId);
+
+    // Returns all registered users (used by internal endpoints / notifier)
+    List<User> getAllUsers();
 }

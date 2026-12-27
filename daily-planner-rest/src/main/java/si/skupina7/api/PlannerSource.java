@@ -1,13 +1,18 @@
 package si.skupina7.api;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import io.quarkus.security.Authenticated;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import si.skupina7.api.model.*;
+import si.skupina7.api.model.CalendarDay;
+import si.skupina7.api.model.DailyOverview;
+import si.skupina7.api.model.MonthlyCalendar;
+import si.skupina7.api.model.Reminder;
+import si.skupina7.api.model.ScheduleEvent;
+import si.skupina7.api.model.WeatherResponse;
 import si.skupina7.cdi.PlannerService;
-
-import java.time.LocalDate;
-import java.util.List;
 
 
 @ApplicationScoped
@@ -73,7 +78,8 @@ public class PlannerSource implements PlannerApi {
                 .description(weather.description());
     }
 
-    private static DailyOverview to_Dto_DailyOverview(si.skupina7.cdi.model.DailyOverview overview){
+    // it shouldnt be private so that InternalResource can use it to convert the DTOs from the service to the DTOs that are returned by the API
+    static DailyOverview to_Dto_DailyOverview(si.skupina7.cdi.model.DailyOverview overview){
         List<ScheduleEvent> ev = overview.schedule() == null ? List.of() : overview.schedule().stream().map(PlannerSource::to_Dto_ScheduleEvent).toList();
         List<Reminder> rem = overview.topReminders() == null ? List.of() : overview.topReminders().stream().map(PlannerSource::to_Dto_Reminder).toList();
         return new DailyOverview()
