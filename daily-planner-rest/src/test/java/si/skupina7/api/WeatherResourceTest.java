@@ -18,13 +18,13 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-public class WeatherSourceTest {
+public class WeatherResourceTest {
 
     @Mock
     WeatherService service;
 
     @InjectMocks
-    WeatherSource source;
+    WeatherResource source;
 
     private final si.skupina7.cdi.model.WeatherResponse response = new si.skupina7.cdi.model.WeatherResponse(
             "Test city",

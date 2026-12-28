@@ -17,13 +17,13 @@ import si.skupina7.cdi.PlannerService;
 
 @ApplicationScoped
 @Authenticated
-public class PlannerSource implements PlannerApi {
+public class PlannerResource implements PlannerApi {
 
     private final PlannerService service;
     private final CurrentUser currentUser;
 
     @Inject
-    PlannerSource(PlannerService plannerService, CurrentUser currentUser){
+    PlannerResource(PlannerService plannerService, CurrentUser currentUser){
         this.service = plannerService;
         this.currentUser = currentUser;
     }
@@ -78,10 +78,15 @@ public class PlannerSource implements PlannerApi {
                 .description(weather.description());
     }
 
-    // it shouldnt be private so that InternalResource can use it to convert the DTOs from the service to the DTOs that are returned by the API
+    /***
+     * Converts a DailyOverview from the cdi model to a DailyOverview DTO.
+     * This method is used by InternalResource to convert the DTOs from the service to the DTOs that are returned by the API.
+     * @param overview The DailyOverview to convert.
+     * @return The converted DailyOverview DTO.
+     */
     static DailyOverview to_Dto_DailyOverview(si.skupina7.cdi.model.DailyOverview overview){
-        List<ScheduleEvent> ev = overview.schedule() == null ? List.of() : overview.schedule().stream().map(PlannerSource::to_Dto_ScheduleEvent).toList();
-        List<Reminder> rem = overview.topReminders() == null ? List.of() : overview.topReminders().stream().map(PlannerSource::to_Dto_Reminder).toList();
+        List<ScheduleEvent> ev = overview.schedule() == null ? List.of() : overview.schedule().stream().map(PlannerResource::to_Dto_ScheduleEvent).toList();
+        List<Reminder> rem = overview.topReminders() == null ? List.of() : overview.topReminders().stream().map(PlannerResource::to_Dto_Reminder).toList();
         return new DailyOverview()
                 .date(overview.date())
                 .schedule(ev)
@@ -90,14 +95,14 @@ public class PlannerSource implements PlannerApi {
     }
 
     private static CalendarDay to_Dto_CalendarDay(si.skupina7.cdi.model.CalendarDay day){
-        List<ScheduleEvent> ev = day.events() == null ? List.of() : day.events().stream().map(PlannerSource::to_Dto_ScheduleEvent).toList();
+        List<ScheduleEvent> ev = day.events() == null ? List.of() : day.events().stream().map(PlannerResource::to_Dto_ScheduleEvent).toList();
         return new CalendarDay()
                 .date(day.date().toLocalDate())
                 .events(ev);
     }
 
     private static MonthlyCalendar to_Dto_MonthlyCalendar(si.skupina7.cdi.model.MonthlyCalendar calendar){
-        List<CalendarDay> days = calendar.days() == null ? List.of() : calendar.days().stream().map(PlannerSource::to_Dto_CalendarDay).toList();
+        List<CalendarDay> days = calendar.days() == null ? List.of() : calendar.days().stream().map(PlannerResource::to_Dto_CalendarDay).toList();
         return new MonthlyCalendar()
                 .year(calendar.year())
                 .month(calendar.month())

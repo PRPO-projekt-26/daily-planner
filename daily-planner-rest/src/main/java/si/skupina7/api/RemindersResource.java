@@ -18,14 +18,14 @@ import si.skupina7.cdi.ReminderService;
 // Every endpoint needs a signed-in user. The two "system" endpoints below override this (see the notes there).
 @ApplicationScoped
 @Authenticated
-public class RemindersSource implements RemindersApi {
+public class RemindersResource implements RemindersApi {
 
 
     private final ReminderService service;
     private final CurrentUser currentUser;
 
     @Inject
-    RemindersSource(ReminderService service, CurrentUser currentUser) {
+    RemindersResource(ReminderService service, CurrentUser currentUser) {
         this.service = service;
         this.currentUser = currentUser;
     }

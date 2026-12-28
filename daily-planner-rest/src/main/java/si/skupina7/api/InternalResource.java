@@ -60,7 +60,7 @@ public class InternalResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        DailyOverview dto = PlannerSource.to_Dto_DailyOverview(overview);
+        DailyOverview dto = PlannerResource.to_Dto_DailyOverview(overview);
         return Response.ok(dto).build();
     }
 }
