@@ -78,7 +78,13 @@ public class PlannerResource implements PlannerApi {
                 .description(weather.description());
     }
 
-    private static DailyOverview to_Dto_DailyOverview(si.skupina7.cdi.model.DailyOverview overview){
+    /***
+     * Converts a DailyOverview from the cdi model to a DailyOverview DTO.
+     * This method is used by InternalResource to convert the DTOs from the service to the DTOs that are returned by the API.
+     * @param overview The DailyOverview to convert.
+     * @return The converted DailyOverview DTO.
+     */
+    static DailyOverview to_Dto_DailyOverview(si.skupina7.cdi.model.DailyOverview overview){
         List<ScheduleEvent> ev = overview.schedule() == null ? List.of() : overview.schedule().stream().map(PlannerResource::to_Dto_ScheduleEvent).toList();
         List<Reminder> rem = overview.topReminders() == null ? List.of() : overview.topReminders().stream().map(PlannerResource::to_Dto_Reminder).toList();
         return new DailyOverview()

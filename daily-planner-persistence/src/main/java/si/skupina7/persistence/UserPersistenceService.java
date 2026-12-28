@@ -1,5 +1,6 @@
 package si.skupina7.persistence;
 
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -19,4 +20,10 @@ public class UserPersistenceService {
     public Optional<User> findById(String id) {
         return dao.findById(id);
     }
+
+    
+    public List<User> findAll() {
+        return dao.findAll();
+    }
+
 }
