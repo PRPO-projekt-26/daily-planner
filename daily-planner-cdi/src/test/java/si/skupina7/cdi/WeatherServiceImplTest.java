@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class WeatherServiceInMemoryTest {
+public class WeatherServiceImplTest {
 
     @Mock
     GeocodingClient geocoding;
@@ -32,7 +32,7 @@ public class WeatherServiceInMemoryTest {
     ForecastClient forecast;
 
     @InjectMocks
-    WeatherServiceInMemory service;
+    WeatherServiceImpl service;
 
     private static final GeocodingResponse.Result LJ = new GeocodingResponse.Result(
             "Ljubljana",

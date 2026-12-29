@@ -2,7 +2,7 @@ openapi: "3.0.3"
 info:
   title: "Daily Planner REST API"
   description: "API for managing daily tasks and planning."
-  version: "1.1.0"
+  version: "1.2.0"
 servers:
   - url: "http://localhost:8080/api/v1"
 
@@ -114,6 +114,19 @@ paths:
 
         '404':
           description: "User not found"
+
+  /planner/calendars/sync:
+    # is called when we want to sync the users google calendar with what we have in base
+    post:
+      tags:
+        - "Planner"
+      summary: "Import events from Google Calendar"
+      operationId: "syncGoogleCalendar"
+      responses:
+        '204':
+          description: "Calendar synced"
+        '502':
+          description: "Google Calendar could not be read"
 
 
   /planner/reminders/user:

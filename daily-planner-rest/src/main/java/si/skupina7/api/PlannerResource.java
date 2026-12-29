@@ -12,7 +12,9 @@ import si.skupina7.api.model.MonthlyCalendar;
 import si.skupina7.api.model.Reminder;
 import si.skupina7.api.model.ScheduleEvent;
 import si.skupina7.api.model.WeatherResponse;
+import si.skupina7.cdi.GoogleCalendarService;
 import si.skupina7.cdi.PlannerService;
+import si.skupina7.cdi.client.GoogleCalendarClient;
 
 
 @ApplicationScoped
@@ -21,11 +23,19 @@ public class PlannerResource implements PlannerApi {
 
     private final PlannerService service;
     private final CurrentUser currentUser;
+    private final GoogleCalendarService googleService;
 
     @Inject
-    PlannerResource(PlannerService plannerService, CurrentUser currentUser){
+    PlannerResource(PlannerService plannerService, CurrentUser currentUser, GoogleCalendarService gs){
         this.service = plannerService;
         this.currentUser = currentUser;
+        this.googleService = gs;
+
+    }
+
+    @Override
+    public void syncGoogleCalendar(){
+        googleService.syncCalendar(currentUser.id());
     }
 
     @Override

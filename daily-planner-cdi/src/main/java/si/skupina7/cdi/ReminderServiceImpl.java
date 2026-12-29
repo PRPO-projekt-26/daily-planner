@@ -21,8 +21,8 @@ public class ReminderServiceImpl implements ReminderService {
 
     @Inject
     ReminderPersistenceService persistenceService;
-@Inject
-UserService userService;
+    @Inject
+    UserService userService;
     /**
      * Creates a reminder belonging to the user.
      *
@@ -43,8 +43,8 @@ UserService userService;
         if (reminderRequest.content().length() > 255) {
             throw new InvalidReminderException();
         }
-// throws UserNotFoundErr if given user doesnt exists
-userService.getUser(userId);
+        // throws UserNotFoundErr if given user doesnt exists
+        userService.getUser(userId);
         Reminder reminder = new Reminder(
                 UUID.randomUUID().toString(),
                 reminderRequest.content(),
