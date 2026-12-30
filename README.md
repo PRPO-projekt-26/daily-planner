@@ -46,33 +46,28 @@ It gives the user a quick overview of the day so they can prepare for it more ea
 |---|---|
 | `daily-planner-rest` | REST API based on the OpenAPI specification |
 | `daily-planner-cdi` | Business logic (CDI beans) |
-| `daily-planner-persistence` | Data base|
- 
+| `daily-planner-persistence` | Database|
 
-## Data base
-You can run the data base in the background with:
+
+## Build and run
+Build and run the app with docker compose which also starts the database container:
 ```bash
-docker compose -f deployment/docker-compose.yaml up -d
+docker compose -f deployment/docker-compose.yaml up -d --build
 ```
-To delete the container without deleting the data use:
+To stop the app:
 ```bash
 docker compose -f deployment/docker-compose.yaml down
 ```
-If you would like to delete the data use:
+
+## Dev mode
+If you would like to run the app in dev mode you have to start the database container:
 ```bash
-docker compose -f deployment/docker-compose.yaml down -v
+docker compose -f deployment/docker-compose.yaml up -d postgres
 ```
-
-## Build and run
-
-Build the project:
-
+and then build and run the REST service:
 ```bash
 mvn clean package
 ```
-
-Run the REST service in development mode:
-
 ```bash
 mvn -pl daily-planner-rest -am compile io.quarkus:quarkus-maven-plugin:3.40.1.1:dev
 ```
