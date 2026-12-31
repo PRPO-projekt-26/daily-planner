@@ -1,6 +1,30 @@
 name: daily-planner
 
+# each entry in the services describes a container
 services:
+
+  # the app container
+  app:
+    build:
+      context: .. # the folder from which Dockerfile builds from
+      dockerfile: deployment/Dockerfile
+    image: daily-planner
+    env_file:
+      - ../daily-planner-rest/.env
+    environment:
+      # inside the Docker network the database host is the service name, not localhost so:
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/daily-planner
+      # PLEASE NOTE: in the application.properties file the quarkus.datasource.jdbc.url is still
+      # set to jdbc:postgresql://localhost:5432/daily-planner so that dev mode can use localhost
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        # waits so that the database is healthy first
+        condition: service_healthy
+
+
+
   postgres:
     image: postgres:19-alpine
     container_name: daily-planner-postgres
