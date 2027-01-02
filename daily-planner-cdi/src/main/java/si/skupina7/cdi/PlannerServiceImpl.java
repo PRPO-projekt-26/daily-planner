@@ -46,7 +46,7 @@ public class PlannerServiceImpl implements PlannerService {
         user.getUser(userId);
 
         if (date == null) {
-            date = LocalDate.now();
+            date = LocalDate.now(ZONE);
         }
 
 
@@ -63,7 +63,7 @@ public class PlannerServiceImpl implements PlannerService {
     @Override
     public MonthlyCalendar getMonthlyCalendar(String userId, Integer month, Integer year) {
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(ZONE);
 
         user.getUser(userId);
 
