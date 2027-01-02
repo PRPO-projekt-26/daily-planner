@@ -15,13 +15,13 @@ import si.skupina7.cdi.exceptions.WeatherProviderException;
 import si.skupina7.cdi.model.WeatherResponse;
 
 @ApplicationScoped
-public class WeatherServiceInMemory implements WeatherService {
+public class WeatherServiceImpl implements WeatherService {
 
     private final GeocodingClient geocoding;
     private final ForecastClient forecast;
 
     @Inject
-    WeatherServiceInMemory(@RestClient GeocodingClient g, @RestClient ForecastClient f){
+    WeatherServiceImpl(@RestClient GeocodingClient g, @RestClient ForecastClient f){
         this.geocoding = g;
         this.forecast = f;
     }
@@ -36,8 +36,6 @@ public class WeatherServiceInMemory implements WeatherService {
      */
     @Override
     public WeatherResponse getCurrentWeather(String city){
-
-        //TODO implement response 404 City not found
 
         //400 Bad request
         if(city == null || city.isBlank()){
